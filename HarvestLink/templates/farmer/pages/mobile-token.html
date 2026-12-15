@@ -1,0 +1,23 @@
+{% extends "farmer/pages/mobile-base.html" %}
+{% block title %}Your Digital Token{% endblock %}
+{% block screen %}
+<main class="mobile-screen digital-token-screen">
+  <header class="mobile-topbar token-topbar">
+    <a class="screen-back light-back" href="{{ url_for('farmer.booking_confirmed') }}" aria-label="Back to booking confirmation"><span aria-hidden="true">←</span></a>
+    <h1>Your Digital Token</h1>
+  </header>
+  <section class="digital-token-card" aria-labelledby="token-brand">
+    <div class="token-brand-mark"><img src="{{ url_for('asset_library', asset_path='svg/branding/harvestlink_leaf_mark.svg') }}" alt=""><h2 id="token-brand">HarvestLink</h2></div>
+    <div class="digital-token-info">
+      <h3>Token Number</h3>
+      <p class="digital-token-number">{{ booking.reference|default('PADDY1025', true) }}</p>
+      <div class="token-date-time"><div><span>Date</span><strong>{{ booking.procurement_date|default('16 Dec 2026', true) }}</strong></div><div><span>Time</span><strong>{{ booking.time|default('10:00 AM', true) }}</strong></div></div>
+    </div>
+    <img class="token-qr" src="{{ url_for('asset_library', asset_path='svg/icons/qr.svg') }}" alt="Decorative token code placeholder">
+    <p class="token-instruction">Show this token at<br>the procurement centre</p>
+    <button class="token-download" type="button" data-download-token>Download</button>
+    <p class="token-download-message" role="status" aria-live="polite" data-download-status></p>
+  </section>
+  <div class="token-crop-border" aria-hidden="true"></div>
+</main>
+{% endblock %}

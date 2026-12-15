@@ -1,0 +1,23 @@
+{% extends "farmer/pages/mobile-base.html" %}
+{% block title %}Login{% endblock %}
+{% block screen %}
+<main class="mobile-screen auth-screen login-screen">
+  <a class="screen-back" href="{{ url_for('home') }}" aria-label="Back to welcome page"><span aria-hidden="true">←</span></a>
+  <img class="auth-logo" src="{{ url_for('asset_library', asset_path='svg/branding/harvestlink_leaf_mark.svg') }}" alt="HarvestLink leaf logo">
+  <section class="auth-content">
+    <h1>Welcome Back!</h1>
+    <p class="auth-subtitle">Login to continue your<br>procurement journey</p>
+    {% if login_error %}<p class="notice" role="alert">{{ login_error }}</p>{% endif %}
+    {% if demo_auth_enabled %}<p class="help">Testing account: 9876543210 / TestFarmer123!</p>{% endif %}
+    <form class="auth-form" method="post" action="{{ url_for('farmer.login') }}">
+      <label class="auth-input" for="login-mobile"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""><input id="login-mobile" name="mobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Mobile Number" required></label>
+      <label class="auth-input" for="login-password"><img src="{{ url_for('asset_library', asset_path='svg/icons/lock.svg') }}" alt=""><input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Password" required><button class="password-visibility" type="button" data-password-target="login-password" aria-label="Show password">◉</button></label>
+      <div class="auth-forgot"><a href="{{ url_for('farmer.forgot_password') }}">Forgot Password?</a></div>
+      <button class="auth-submit" type="submit">Login</button>
+    </form>
+    <div class="auth-divider"><span>or</span></div>
+    <p class="auth-switch">Don't have an account? <a href="{{ url_for('farmer.register') }}">Register</a></p>
+  </section>
+  <div class="auth-landscape login-landscape" aria-hidden="true"></div>
+</main>
+{% endblock %}

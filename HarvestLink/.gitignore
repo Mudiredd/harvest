@@ -1,0 +1,16 @@
+# Python bytecode and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local configuration and generated SQLite data
+.env
+instance/
+*.sqlite
+*.sqlite3
+
+# Test and editor artifacts
+.pytest_cache/
+.coverage
+.vscode/

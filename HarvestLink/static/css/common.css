@@ -1,0 +1,65 @@
+/* Shared mobile-first foundation; role-specific files should extend, not repeat. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 20rem;
+  min-height: 100vh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  color: var(--color-dark-purple);
+  background: var(--color-cream-yellow);
+  font-family: var(--font-body);
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  margin-top: 0;
+  font-family: var(--font-heading);
+  line-height: 1.2;
+}
+
+.welcome-card {
+  width: min(100%, 42rem);
+  padding: var(--space-6);
+  border: 1px solid rgb(128 151 45 / 16%);
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  box-shadow: var(--shadow-card);
+}
+
+.eyebrow {
+  margin: 0 0 var(--space-2);
+  color: var(--color-dark-olive-green);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin-bottom: var(--space-3);
+  font-size: clamp(1.8rem, 8vw, 3rem);
+}
+
+.intro {
+  max-width: 58ch;
+  margin: 0;
+}
+
+@media (min-width: 48rem) {
+  body {
+    padding: var(--space-8);
+  }
+
+  .welcome-card {
+    padding: var(--space-12);
+  }
+}

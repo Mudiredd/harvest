@@ -1,0 +1,31 @@
+:root {
+  /* Brand palette: the single source of truth for interface colors. */
+  --color-cream-yellow: #FFFFE3;
+  --color-white: #FFFFFF;
+  --color-pastel-green: #DDEEA7;
+  --color-olive-green: #80972D;
+  --color-dark-olive-green: #627418;
+  --color-soft-pink: #FCA3A1;
+  --color-coral-red: #F75655;
+  --color-deep-red: #CE3835;
+  --color-orange: #EB8B39;
+  --color-golden-yellow: #FAC54A;
+  --color-muted-purple: #80648A;
+  --color-dark-purple: #49384F;
+
+  --font-heading: 'Poppins', sans-serif;
+  --font-body: 'Inter', sans-serif;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  --shadow-card: 0 1rem 2.5rem rgb(73 56 79 / 10%);
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+}

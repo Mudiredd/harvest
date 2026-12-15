@@ -1,0 +1,38 @@
+{% extends "farmer/pages/mobile-base.html" %}
+{% block title %}My Bookings{% endblock %}
+{% block screen %}
+<main class="mobile-screen bookings-screen">
+  <header class="mobile-topbar">
+    <a class="screen-back light-back" href="{{ url_for('farmer.dashboard') }}" aria-label="Back to dashboard"><span aria-hidden="true">←</span></a>
+    <h1>My Bookings</h1>
+  </header>
+  <section class="booking-list-section" aria-labelledby="booking-list-heading">
+    <div class="section-topline"><h2 id="booking-list-heading">All Bookings</h2><span class="booking-count">{{ bookings|length }} bookings</span></div>
+    {% if bookings %}
+    <label class="booking-search" for="booking-search"><img src="{{ url_for('asset_library', asset_path='svg/icons/info.svg') }}" alt=""><input id="booking-search" type="search" placeholder="Search by token or crop" aria-label="Search bookings" data-booking-search></label>
+    <div class="booking-filters" role="group" aria-label="Filter bookings by status">
+      <button class="booking-filter active" type="button" data-booking-filter="all" aria-pressed="true">All</button>
+      <button class="booking-filter" type="button" data-booking-filter="waiting" aria-pressed="false">Waiting</button>
+      <button class="booking-filter" type="button" data-booking-filter="completed" aria-pressed="false">Completed</button>
+    </div>
+    <div class="mobile-booking-list">
+      {% for booking in bookings %}
+      <article class="mobile-booking-card" data-booking-item data-status="{{ booking.status|lower }}" data-search-text="{{ booking.reference }} {{ booking.crop_name }}">
+        <img class="booking-calendar" src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt="">
+        <div class="booking-copy"><h2>{{ booking.reference|default(booking.crop_name|default('Booking', true), true) }}</h2><p>{{ booking.procurement_date|default('Date not set', true) }}{% if booking.quantity %} · {{ booking.quantity }} {{ booking.unit|default('Qt', true) }}{% endif %}</p></div>
+        <span class="booking-status {{ booking.status|default('pending', true)|lower|replace(' ', '-') }}">{{ booking.status|default('Pending', true) }}</span>
+        <a class="booking-card-link" href="{{ url_for('farmer.booking_details_by_reference', reference=booking.reference) }}" aria-label="View booking details for {{ booking.reference|default(booking.crop_name|default('booking', true), true) }}"></a>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="mobile-empty-state"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""><h2>No bookings yet</h2><p>Your procurement bookings will appear here when available.</p><a class="auth-submit" href="{{ url_for('farmer.procurement_schedule') }}">View Schedule</a></div>
+    {% endif %}
+  </section>
+  <nav class="mobile-bottom-nav" aria-label="Farmer sections">
+    <a href="{{ url_for('farmer.dashboard') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/home.svg') }}" alt=""><span>Home</span></a>
+    <a class="current" href="{{ url_for('farmer.my_bookings') }}" aria-current="page"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""><span>Bookings</span></a>
+    <a href="{{ url_for('farmer.farmer_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""><span>Profile</span></a>
+  </nav>
+</main>
+{% endblock %}

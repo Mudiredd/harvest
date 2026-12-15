@@ -1,0 +1,36 @@
+{% extends "farmer/pages/mobile-base.html" %}
+{% block title %}Procurement Schedule{% endblock %}
+{% block screen %}
+<main class="mobile-screen schedule-screen">
+  <header class="mobile-topbar schedule-topbar">
+    <a class="screen-back light-back" href="{{ url_for('farmer.dashboard') }}" aria-label="Back to dashboard"><span aria-hidden="true">←</span></a>
+    <h1>Procurement Schedule</h1>
+  </header>
+  <section class="schedule-content" aria-label="Procurement dates">
+    <div class="schedule-tabs" role="tablist" aria-label="Schedule period">
+      <button class="schedule-tab active" id="upcoming-tab" type="button" role="tab" aria-selected="true" aria-controls="upcoming-panel" data-schedule-tab="upcoming">Upcoming</button>
+      <button class="schedule-tab" id="past-tab" type="button" role="tab" aria-selected="false" aria-controls="past-panel" data-schedule-tab="past">Past</button>
+    </div>
+    <div id="upcoming-panel" class="schedule-panel" role="tabpanel" aria-labelledby="upcoming-tab" data-schedule-panel="upcoming">
+      {% for item in upcoming_schedule %}
+      <article class="schedule-card">
+        <img class="schedule-calendar-icon" src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt="">
+        <div class="schedule-card-info"><h2>{{ item.date }}</h2><p>{{ item.crop }} · {{ item.quantity }} Qt</p><p>{{ item.location }}</p></div>
+        <span class="schedule-availability">Available</span>
+        <a class="schedule-book-button" data-schedule-book data-crop="{{ item.crop }}" data-date="{{ item.iso_date }}" href="{{ url_for('farmer.crop_submission', crop_name=item.crop, preferred_date=item.iso_date) }}">Book Now</a>
+      </article>
+      {% else %}
+      <p class="schedule-empty">No upcoming procurement dates available.</p>
+      {% endfor %}
+    </div>
+    <div id="past-panel" class="schedule-panel" role="tabpanel" aria-labelledby="past-tab" data-schedule-panel="past" hidden>
+      <p class="schedule-empty">No past schedule items to display.</p>
+    </div>
+  </section>
+  <nav class="mobile-bottom-nav" aria-label="Farmer sections">
+    <a href="{{ url_for('farmer.dashboard') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/home.svg') }}" alt=""><span>Home</span></a>
+    <a class="current" href="{{ url_for('farmer.procurement_schedule') }}" aria-current="page"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""><span>Schedule</span></a>
+    <a href="{{ url_for('farmer.farmer_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""><span>Profile</span></a>
+  </nav>
+</main>
+{% endblock %}

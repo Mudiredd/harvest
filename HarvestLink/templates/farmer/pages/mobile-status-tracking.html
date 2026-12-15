@@ -1,0 +1,18 @@
+{% extends "farmer/pages/mobile-base.html" %}
+{% block title %}Procurement Status{% endblock %}
+{% block screen %}
+<main class="mobile-screen tracking-screen">
+  <header class="mobile-topbar"><a class="screen-back light-back" href="{{ url_for('farmer.dashboard') }}" aria-label="Back to dashboard"><span aria-hidden="true">←</span></a><h1>Procurement Status</h1></header>
+  <section class="tracking-card" aria-label="Procurement progress">
+    <ol class="tracking-steps">
+      <li class="done"><span class="step-marker">✓</span><div><h2>Booking Confirmed</h2><p>{{ booking.confirmed_date|default('Confirmation pending', true) }}</p></div></li>
+      <li class="active"><span class="step-marker">●</span><div><h2>{{ booking.status|default('Waiting for Procurement', true) }}</h2><p>{{ booking.procurement_date|default('Date to be assigned', true) }}{% if booking and booking.time %}, {{ booking.time }}{% endif %}</p></div></li>
+      <li><span class="step-marker">✓</span><div><h2>Quality Checking</h2></div></li>
+      <li><span class="step-marker">✓</span><div><h2>Weighment</h2></div></li>
+      <li><span class="step-marker">✓</span><div><h2>Completed</h2></div></li>
+    </ol>
+    <section class="current-status-card"><img class="hourglass" src="{{ url_for('asset_library', asset_path='svg/icons/hourglass.svg') }}" alt=""><div><h2>Current Status</h2><p>{{ booking.status|default('Waiting for Procurement', true) }}</p></div><div class="wait-estimate"><span>Estimated Waiting Time</span><strong>{{ booking.estimated_wait|default('Not available', true) }}</strong></div></section>
+  </section>
+  <div class="tracking-landscape" aria-hidden="true"></div>
+</main>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "farmer/pages/mobile-base.html" %}
+{% block title %}Farmer Home{% endblock %}
+{% block screen %}
+<main class="mobile-screen farmer-home-screen">
+  <header class="farmer-welcome">
+    <div class="farmer-identity"><img src="{{ url_for('asset_library', asset_path='png/illustrations/farmer_back_view.png') }}" alt="Farmer profile illustration"><div><h1>{{ farmer.name|default('Farmer', true) }}</h1><p>Farmer</p></div></div>
+    <a class="notification-link" href="{{ url_for('farmer.notification') }}" aria-label="Notifications"><img src="{{ url_for('static', filename='assets/icons/bell.svg') }}" alt=""></a>
+  </header>
+  <section class="welcome-banner"><div><h2>Smart Procurement<br>Better Tomorrow</h2></div></section>
+  <nav class="quick-actions" aria-label="Farmer quick links">
+    <a href="{{ url_for('farmer.crop_submission') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/crop.svg') }}" alt=""><span>Submit<br>Crop Details</span></a>
+    <a href="{{ url_for('farmer.procurement_schedule') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""><span>View<br>Schedule</span></a>
+    <a href="{{ url_for('farmer.status_tracking') }}"><img src="{{ url_for('static', filename='assets/icons/document.svg') }}" alt=""><span>Track<br>Status</span></a>
+    <a href="{{ url_for('farmer.my_bookings') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""><span>My Bookings</span></a>
+    <a href="{{ url_for('farmer.farmer_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""><span>Profile</span></a>
+    <a href="{{ url_for('farmer.help_support') }}"><span class="quick-help-icon" aria-hidden="true">?</span><span>Help</span></a>
+  </nav>
+  <section class="upcoming-section"><div class="section-title-row"><h2>Upcoming Schedule</h2><a href="{{ url_for('farmer.procurement_schedule') }}">View All →</a></div>
+    {% if next_booking %}<a class="upcoming-card" href="{{ url_for('farmer.booking_details') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""><span><strong>{{ next_booking.crop_name|default('Scheduled procurement', true) }}{% if next_booking.quantity %} · {{ next_booking.quantity }} {{ next_booking.unit|default('Quintals', true) }}{% endif %}</strong><span>{{ next_booking.procurement_date|default('Date to be assigned', true) }}</span><span>{{ next_booking.location|default('', true) }}</span></span></a>{% else %}<div class="upcoming-empty"><p>No upcoming schedule available.</p></div>{% endif %}
+  </section>
+  <nav class="mobile-bottom-nav" aria-label="Farmer sections"><a class="current" href="{{ url_for('farmer.dashboard') }}" aria-current="page"><img src="{{ url_for('asset_library', asset_path='svg/icons/home.svg') }}" alt=""><span>Home</span></a><a href="{{ url_for('farmer.my_bookings') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""><span>Bookings</span></a><a href="{{ url_for('farmer.farmer_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""><span>Profile</span></a></nav>
+</main>
+{% endblock %}

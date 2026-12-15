@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="150" viewBox="0 0 180 150">
+<rect x="4" y="4" width="132" height="132" rx="22" fill="#FFF9E8" stroke="#E8E2CC" stroke-width="2"/><circle cx="70" cy="48" r="25" fill="#E4EFCB"/><path d="M70 66V28m0 18C51 46 48 34 48 24c15 0 22 8 22 22m0 5c19 0 22-12 22-22-15 0-22 8-22 22" fill="#5E850D"/><text x="70" y="102" text-anchor="middle" font-family="Arial" font-size="15" font-weight="700" fill="#29420D">Feature</text>
+</svg>
