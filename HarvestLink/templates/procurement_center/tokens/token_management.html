@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Generate Digital Tokens | HarvestLink Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-design-tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-layout.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-tokens.css') }}">
+  <script src="{{ url_for('static', filename='procurement_center/js/admin-dashboard.js') }}" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="{{ url_for('static', filename='procurement_center/js/admin-tokens.js') }}" defer></script>
+</head>
+<body class="admin-dashboard-body">
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin navigation">
+      <div class="admin-sidebar-head">
+        <a class="admin-brand" href="{{ url_for('procurement_center_dashboard') }}" aria-label="HarvestLink Dashboard"><img src="{{ url_for('asset_library', asset_path='svg/branding/harvestlink_wordmark.svg') }}" alt="HarvestLink"></a>
+        <button class="admin-icon-button admin-sidebar-close" type="button" data-close-drawer aria-label="Close navigation">×</button>
+      </div>
+      <nav class="admin-sidebar-nav">
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_dashboard') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/home.svg') }}" alt=""><span>Dashboard</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_manage_farmers') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""><span>Manage Farmers</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_schedules') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""><span>Create Procurement Schedules</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_bookings') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/check.svg') }}" alt=""><span>Manage Booking Requests</span></a>
+        <a class="admin-nav-item active" href="{{ url_for('procurement_center_tokens') }}" aria-current="page"><img src="{{ url_for('asset_library', asset_path='svg/icons/qr.svg') }}" alt=""><span>Generate Digital Tokens</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_queue') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/hourglass.svg') }}" alt=""><span>Manage Queue</span></a>
+        <span class="admin-nav-item planned" aria-disabled="true"><img src="{{ url_for('asset_library', asset_path='svg/icons/crop.svg') }}" alt=""><span>Update Procurement</span></span>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_rescheduling') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar_clock.svg') }}" alt=""><span>Manage Rescheduling</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_reports') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/info.svg') }}" alt=""><span>Generate Reports</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt=""><span>Profile &amp; Settings</span></a>
+      </nav>
+    </aside>
+    <button class="admin-drawer-backdrop" type="button" data-close-drawer aria-label="Close navigation"></button>
+
+    <div class="admin-workspace">
+      <header class="admin-topbar">
+        <div class="admin-topbar-left">
+          <button class="admin-icon-button admin-menu-button" type="button" data-open-drawer aria-controls="admin-sidebar" aria-expanded="false" aria-label="Open navigation"><span></span><span></span><span></span></button>
+          <div><p class="admin-page-title">Generate Digital Tokens</p><p class="admin-centre-name">Greenfield Procurement Centre</p></div>
+        </div>
+        <div class="admin-topbar-actions">
+          <div class="admin-popover-wrap"><button class="admin-icon-button notification-button" type="button" data-notification-toggle aria-expanded="false" aria-label="Notifications"><img src="{{ url_for('asset_library', asset_path='svg/icons/bell.svg') }}" alt=""><span class="notification-dot" aria-hidden="true"></span></button><div class="admin-popover notification-popover" data-notification-menu hidden><strong>Farmer notification preview</strong><p>Approval automatically records an in-app notification. No SMS, email, WhatsApp or push delivery occurs in this UI preview.</p></div></div>
+          <div class="admin-popover-wrap"><button class="admin-profile-button" type="button" data-profile-toggle aria-expanded="false"><span class="admin-avatar" aria-hidden="true">RA</span><span class="admin-profile-name">Ramesh Admin</span><span class="profile-chevron" aria-hidden="true">⌄</span></button><div class="admin-popover profile-popover" data-profile-menu hidden><a href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt="">My Profile</a><a href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt="">Settings</a><a href="{{ url_for('procurement_center_login') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/logout.svg') }}" alt="">Logout</a></div></div>
+        </div>
+      </header>
+
+      <main class="admin-main-content token-main">
+        <nav class="token-breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('procurement_center_dashboard') }}">Dashboard</a><span aria-hidden="true">/</span><span aria-current="page">Generate Digital Tokens</span></nav>
+        <section class="admin-intro token-intro"><div><p class="admin-eyebrow">Approved booking access</p><h1>Generate Digital Tokens</h1><p>Automatically generate, assign and manage procurement tokens for approved farmer bookings.</p></div></section>
+
+        <section class="token-summary-grid" aria-label="Digital token summary">
+          <article class="admin-stat-card token-stat"><div class="admin-stat-icon olive"><img src="{{ url_for('asset_library', asset_path='svg/icons/qr.svg') }}" alt=""></div><div class="admin-stat-content"><p>Total Tokens</p><strong data-total-tokens>0</strong><span>Generated from approvals</span></div></article>
+          <article class="admin-stat-card token-stat"><div class="admin-stat-icon golden"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""></div><div class="admin-stat-content"><p>Upcoming Tokens</p><strong data-upcoming-tokens>0</strong><span>Awaiting procurement</span></div></article>
+          <article class="admin-stat-card token-stat"><div class="admin-stat-icon pastel"><img src="{{ url_for('asset_library', asset_path='svg/icons/check.svg') }}" alt=""></div><div class="admin-stat-content"><p>Used Tokens</p><strong data-used-tokens>0</strong><span>Recorded as used</span></div></article>
+          <article class="admin-stat-card token-stat"><div class="admin-stat-icon soft-pink"><img src="{{ url_for('asset_library', asset_path='svg/icons/alert.svg') }}" alt=""></div><div class="admin-stat-content"><p>Cancelled Tokens</p><strong data-cancelled-tokens>0</strong><span>Cancelled by Admin</span></div></article>
+        </section>
+
+        <section class="token-filters" aria-label="Search and filter tokens">
+          <div class="token-search-field"><label for="token-search">Search tokens</label><div class="token-search"><img src="{{ url_for('asset_library', asset_path='svg/icons/qr.svg') }}" alt=""><input id="token-search" type="search" placeholder="Token ID, farmer, Farmer ID or Booking ID"></div></div>
+          <div class="token-filter-field"><label for="token-crop-filter">Crop</label><select id="token-crop-filter"><option value="all">All Crops</option><option>Paddy</option><option>Wheat</option><option>Maize</option><option>Cotton</option><option>Chilli</option><option>Turmeric</option></select></div>
+          <div class="token-filter-field"><label for="token-date-filter">Procurement Date</label><input id="token-date-filter" type="date"></div>
+          <div class="token-filter-field"><label for="token-status-filter">Token Status</label><select id="token-status-filter"><option value="all">All Statuses</option><option value="upcoming">Upcoming</option><option value="used">Used</option><option value="cancelled">Cancelled</option></select></div>
+          <button class="token-reset-button" type="button" data-reset-token-filters>Reset Filters</button>
+        </section>
+
+        <section class="admin-panel token-table-panel" aria-labelledby="token-list-title">
+          <header class="admin-panel-header"><div><p class="admin-panel-eyebrow">Approval-linked token registry</p><h2 id="token-list-title">Digital Tokens</h2></div><span class="token-preview-badge">Frontend preview data</span></header>
+          <div class="token-table-wrap"><table class="admin-table token-table"><thead><tr><th>Token ID</th><th>Farmer</th><th>Farmer ID</th><th>Booking ID</th><th>Crop</th><th>Approved Qty</th><th>Procurement Date</th><th>Token Status</th><th>Notification</th><th>Actions</th></tr></thead><tbody data-token-table></tbody></table></div>
+          <div class="token-mobile-list" data-token-mobile-list></div>
+          <div class="token-empty" data-token-empty hidden><img src="{{ url_for('asset_library', asset_path='svg/icons/qr.svg') }}" alt=""><h3>No digital tokens found</h3><p>Tokens will appear automatically after a booking is approved.</p><a href="{{ url_for('procurement_center_bookings') }}">Review booking requests</a></div>
+          <footer class="token-pagination"><p data-token-pagination-summary></p><div class="token-pagination-controls"><label for="token-page-size">Rows</label><select id="token-page-size"><option value="10">10</option><option value="20">20</option><option value="50">50</option></select><button type="button" data-token-prev>Previous</button><div data-token-page-numbers></div><button type="button" data-token-next>Next</button></div></footer>
+        </section>
+        <p class="token-preview-note">Token assignment and farmer notification records are stored in this browser’s preview state. No external notification is sent. Token QR codes contain only the Token ID and Booking ID reference.</p>
+      </main>
+    </div>
+  </div>
+
+  <div class="token-overlay" data-token-preview-backdrop hidden></div>
+  <section class="token-preview-modal" data-token-preview-modal role="dialog" aria-modal="true" aria-labelledby="token-preview-heading" aria-hidden="true">
+    <header class="token-preview-modal-header"><div><p class="admin-panel-eyebrow">Digital procurement pass</p><h2 id="token-preview-heading">Token Preview</h2></div><button type="button" data-close-token-preview aria-label="Close token preview">×</button></header>
+    <div class="token-preview-content">
+      <article class="digital-token-card" data-print-token-card>
+        <div class="digital-token-brand"><img src="{{ url_for('asset_library', asset_path='svg/branding/harvestlink_wordmark.svg') }}" alt="HarvestLink"><span>PROCUREMENT TOKEN</span></div>
+        <div class="digital-token-divider"></div>
+        <div class="digital-token-id-label">TOKEN ID</div><strong class="digital-token-id" data-preview-token-id>—</strong>
+        <div class="digital-token-main">
+          <div class="digital-token-facts" data-token-preview-facts></div>
+          <div class="digital-token-qr"><div data-token-qr aria-label="QR code for token reference"></div><small>Scan token reference</small></div>
+        </div>
+        <div class="digital-token-centre"><span>PROCUREMENT CENTRE</span><strong data-preview-centre>Greenfield Procurement Centre</strong><p data-preview-address>12 Market Road, Greenfield, Telangana</p></div>
+        <div class="digital-token-instructions"><strong>Instructions</strong><p>Visit the assigned centre on the scheduled procurement date. Present this token for booking verification. Approved quantity is not the same as actual quantity received.</p></div>
+        <footer class="digital-token-footer"><span>Token Status</span><strong data-preview-token-status>Upcoming</strong></footer>
+      </article>
+      <p class="token-qr-note">The QR code encodes only the token and booking references. It does not contain farmer contact or other personal information.</p>
+    </div>
+    <footer class="token-preview-actions"><button class="token-secondary-button" type="button" data-close-token-preview>Close</button><button class="token-secondary-button" type="button" data-print-token>Print Token</button><button class="token-primary-button" type="button" data-download-token>Download Token</button></footer>
+  </section>
+
+  <div class="token-overlay" data-cancel-token-backdrop hidden></div>
+  <section class="token-cancel-modal" data-cancel-token-modal role="dialog" aria-modal="true" aria-labelledby="cancel-token-heading" aria-hidden="true">
+    <header><div><p class="admin-panel-eyebrow">Token status</p><h2 id="cancel-token-heading">Cancel Digital Token</h2></div><button type="button" data-close-cancel-token aria-label="Close cancellation dialog">×</button></header>
+    <div class="token-cancel-content"><p data-cancel-token-summary></p><label for="token-cancel-reason">Cancellation reason <span aria-hidden="true">*</span></label><textarea id="token-cancel-reason" rows="3" placeholder="Provide a reason for cancelling this token"></textarea><small data-cancel-token-error role="alert"></small></div>
+    <footer><button class="token-secondary-button" type="button" data-close-cancel-token>Keep Token</button><button class="token-danger-button" type="button" data-confirm-cancel-token>Confirm Cancellation</button></footer>
+  </section>
+  <div class="token-overlay" data-used-token-backdrop hidden></div>
+  <section class="token-cancel-modal" data-used-token-modal role="dialog" aria-modal="true" aria-labelledby="used-token-heading" aria-hidden="true">
+    <header><div><p class="admin-panel-eyebrow">Confirm status update</p><h2 id="used-token-heading">Mark Token as Used?</h2></div><button type="button" data-close-used-token aria-label="Close status dialog">×</button></header>
+    <div class="token-cancel-content"><p data-used-token-summary></p><p>This records that the token was presented for procurement. Actual quantity received remains a separate procurement record.</p></div>
+    <footer><button class="token-secondary-button" type="button" data-close-used-token>Keep Upcoming</button><button class="token-primary-button" type="button" data-confirm-used-token>Confirm Used</button></footer>
+  </section>
+  <div class="token-toast" data-token-toast role="status" aria-live="polite" hidden></div>
+</body>
+</html>

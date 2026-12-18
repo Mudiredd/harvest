@@ -1,0 +1,32 @@
+{% extends "farmer/base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block screen %}
+<main class="mobile-screen profile-screen">
+  <header class="mobile-topbar profile-topbar">
+    <a class="screen-back light-back" href="{{ url_for('farmer.dashboard') }}" aria-label="Back to dashboard">←</a>
+    <h1>Notifications</h1>
+  </header>
+  <section class="profile-content">
+    <form action="{{ url_for('farmer.mark_notifications_read') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="auth-submit" type="submit">Mark all as read</button>
+    </form>
+    {% for notification in notifications %}
+    <article class="profile-card">
+      <h2>{{ notification.title }}</h2>
+      <p>{{ notification.message }}</p>
+      {% if not notification.is_read %}
+      <form action="{{ url_for('farmer.mark_notification_read', notification_id=notification.id) }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit">Mark read</button>
+      </form>
+      {% endif %}
+    </article>
+    {% else %}
+    <p class="profile-card">No notifications.</p>
+    {% endfor %}
+  </section>
+  {% set active_page = "notifications" %}
+  {% include "farmer/shared/mobile-bottom-nav.html" %}
+</main>
+{% endblock %}

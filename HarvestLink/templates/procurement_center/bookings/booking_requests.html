@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Manage Booking Requests | HarvestLink Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-design-tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-layout.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-bookings.css') }}">
+  <script src="{{ url_for('static', filename='procurement_center/js/admin-dashboard.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='procurement_center/js/admin-bookings.js') }}" defer></script>
+</head>
+<body class="admin-dashboard-body">
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin navigation">
+      <div class="admin-sidebar-head">
+        <a class="admin-brand" href="{{ url_for('procurement_center_dashboard') }}" aria-label="HarvestLink Dashboard"><img src="{{ url_for('asset_library', asset_path='svg/branding/harvestlink_wordmark.svg') }}" alt="HarvestLink"></a>
+        <button class="admin-icon-button admin-sidebar-close" type="button" data-close-drawer aria-label="Close navigation">×</button>
+      </div>
+      <nav class="admin-sidebar-nav">
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_dashboard') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/home.svg') }}" alt=""><span>Dashboard</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_manage_farmers') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""><span>Manage Farmers</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_schedules') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""><span>Create Procurement Schedules</span></a>
+        <a class="admin-nav-item active" href="{{ url_for('procurement_center_bookings') }}" aria-current="page"><img src="{{ url_for('asset_library', asset_path='svg/icons/check.svg') }}" alt=""><span>Manage Booking Requests</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_tokens') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/qr.svg') }}" alt=""><span>Generate Digital Tokens</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_queue') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/hourglass.svg') }}" alt=""><span>Manage Queue</span></a>
+        <span class="admin-nav-item planned" aria-disabled="true"><img src="{{ url_for('asset_library', asset_path='svg/icons/crop.svg') }}" alt=""><span>Update Procurement</span></span>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_rescheduling') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar_clock.svg') }}" alt=""><span>Manage Rescheduling</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_reports') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/info.svg') }}" alt=""><span>Generate Reports</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt=""><span>Profile &amp; Settings</span></a>
+      </nav>
+    </aside>
+    <button class="admin-drawer-backdrop" type="button" data-close-drawer aria-label="Close navigation"></button>
+
+    <div class="admin-workspace">
+      <header class="admin-topbar">
+        <div class="admin-topbar-left">
+          <button class="admin-icon-button admin-menu-button" type="button" data-open-drawer aria-controls="admin-sidebar" aria-expanded="false" aria-label="Open navigation"><span></span><span></span><span></span></button>
+          <div><p class="admin-page-title">Manage Booking Requests</p><p class="admin-centre-name">Greenfield Procurement Centre</p></div>
+        </div>
+        <div class="admin-topbar-actions">
+          <div class="admin-popover-wrap"><button class="admin-icon-button notification-button" type="button" data-notification-toggle aria-expanded="false" aria-label="Notifications"><img src="{{ url_for('asset_library', asset_path='svg/icons/bell.svg') }}" alt=""><span class="notification-dot" aria-hidden="true"></span></button><div class="admin-popover notification-popover" data-notification-menu hidden><strong>Notifications</strong><p>Preview: booking requests are ready for review.</p></div></div>
+          <div class="admin-popover-wrap"><button class="admin-profile-button" type="button" data-profile-toggle aria-expanded="false"><span class="admin-avatar" aria-hidden="true">RA</span><span class="admin-profile-name">Ramesh Admin</span><span class="profile-chevron" aria-hidden="true">⌄</span></button><div class="admin-popover profile-popover" data-profile-menu hidden><a href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt="">My Profile</a><a href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt="">Settings</a><a href="{{ url_for('procurement_center_login') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/logout.svg') }}" alt="">Logout</a></div></div>
+        </div>
+      </header>
+
+      <main class="admin-main-content booking-main">
+        <section class="admin-intro booking-intro"><div><p class="admin-eyebrow">Request review</p><h1>Manage Booking Requests</h1><p>Review and manage farmer booking requests for your procurement centre.</p></div></section>
+
+        <section class="booking-summary-grid" aria-label="Booking request summary">
+          <article class="admin-stat-card booking-stat"><div class="admin-stat-icon olive"><img src="{{ url_for('asset_library', asset_path='svg/icons/info.svg') }}" alt=""></div><div class="admin-stat-content"><p>Total Requests</p><strong data-count-total>0</strong><span>All booking requests</span></div></article>
+          <article class="admin-stat-card booking-stat"><div class="admin-stat-icon orange"><img src="{{ url_for('asset_library', asset_path='svg/icons/clock.svg') }}" alt=""></div><div class="admin-stat-content"><p>Pending Requests</p><strong data-count-pending>0</strong><span>Awaiting admin decision</span></div></article>
+          <article class="admin-stat-card booking-stat"><div class="admin-stat-icon pastel"><img src="{{ url_for('asset_library', asset_path='svg/icons/check.svg') }}" alt=""></div><div class="admin-stat-content"><p>Approved Requests</p><strong data-count-approved>0</strong><span>Manually approved</span></div></article>
+          <article class="admin-stat-card booking-stat"><div class="admin-stat-icon soft-pink"><img src="{{ url_for('asset_library', asset_path='svg/icons/alert.svg') }}" alt=""></div><div class="admin-stat-content"><p>Rejected Requests</p><strong data-count-rejected>0</strong><span>Decision recorded</span></div></article>
+        </section>
+
+        <section class="booking-filters" aria-label="Search, filter and sort booking requests">
+          <div class="booking-search-field"><label for="booking-search">Search Requests</label><div class="booking-search"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""><input id="booking-search" type="search" placeholder="Name, Farmer ID, Booking ID or phone"></div></div>
+          <div class="booking-filter-field"><label for="booking-status">Status</label><select id="booking-status"><option value="all">All Requests</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div>
+          <div class="booking-filter-field"><label for="booking-crop">Crop</label><select id="booking-crop"><option value="all">All Crops</option><option>Paddy</option><option>Maize</option><option>Cotton</option><option>Chilli</option><option>Turmeric</option></select></div>
+          <div class="booking-filter-field"><label for="booking-schedule">Schedule</label><select id="booking-schedule"><option value="all">All Schedules</option></select></div>
+          <div class="booking-filter-field"><label for="booking-date">Filter by Date</label><div class="booking-date-control"><select id="booking-date-mode" aria-label="Date type"><option value="submitted">Submitted</option><option value="scheduled">Scheduled</option></select><input id="booking-date" type="date" aria-label="Select date"></div></div>
+          <div class="booking-filter-field"><label for="booking-sort">Sort</label><select id="booking-sort"><option value="newest">Newest First</option><option value="oldest">Oldest First</option><option value="quantity-high">Highest Quantity</option><option value="quantity-low">Lowest Quantity</option></select></div>
+          <button class="booking-reset" type="button" data-reset-booking-filters>Reset Filters</button>
+        </section>
+
+        <section class="admin-panel booking-table-panel" aria-labelledby="booking-list-title">
+          <header class="admin-panel-header"><div><p class="admin-panel-eyebrow">Manual review</p><h2 id="booking-list-title">Booking Requests</h2></div><span class="booking-preview-label">Fictional preview data</span></header>
+          <div class="booking-table-wrap"><table class="admin-table booking-table"><thead><tr><th>Booking ID</th><th>Farmer</th><th>Crop</th><th>Requested Qty</th><th>Scheduled Date</th><th>Submitted Date</th><th>Status</th><th>Actions</th></tr></thead><tbody data-booking-table></tbody></table></div>
+          <div class="booking-mobile-list" data-booking-mobile-list></div>
+          <div class="booking-empty" data-booking-empty hidden><img src="{{ url_for('asset_library', asset_path='svg/icons/info.svg') }}" alt=""><h3>No booking requests found</h3><p>Try adjusting your search or filters.</p></div>
+          <footer class="booking-pagination"><p data-booking-page-summary></p><div class="booking-pagination-controls"><label for="booking-page-size">Rows</label><select id="booking-page-size"><option value="10">10</option><option value="20">20</option><option value="50">50</option></select><button type="button" data-booking-prev>Previous</button><div data-booking-page-numbers></div><button type="button" data-booking-next>Next</button></div></footer>
+        </section>
+        <p class="booking-preview-disclaimer">All farmer and booking records are fictional preview data. Approval and rejection changes exist only in this browser session.</p>
+      </main>
+    </div>
+  </div>
+
+  <div class="booking-overlay" data-details-backdrop hidden></div>
+  <aside class="booking-details-drawer" data-details-drawer aria-hidden="true" aria-labelledby="booking-details-heading"><header><div><p class="admin-panel-eyebrow">Request profile</p><h2 id="booking-details-heading">Booking Details</h2></div><button type="button" data-close-details aria-label="Close booking details">×</button></header><div class="booking-details-content" data-details-content></div></aside>
+
+  <div class="booking-overlay" data-modal-backdrop hidden></div>
+  <section class="booking-modal" data-approval-modal role="dialog" aria-modal="true" aria-labelledby="approval-heading" aria-hidden="true"><header><div><p class="admin-panel-eyebrow">Manual decision</p><h2 id="approval-heading">Approve Booking Request</h2></div><button type="button" data-close-approval aria-label="Close approval dialog">×</button></header><div class="booking-modal-body" data-approval-body></div><footer><button class="booking-secondary-button" type="button" data-close-approval>Cancel</button><button class="booking-primary-button" type="button" data-confirm-approval>Confirm Approval</button></footer></section>
+
+  <div class="booking-overlay" data-reject-backdrop hidden></div>
+  <section class="booking-modal reject-modal" data-reject-modal role="dialog" aria-modal="true" aria-labelledby="reject-heading" aria-hidden="true"><header><div><p class="admin-panel-eyebrow">Record decision</p><h2 id="reject-heading">Reject Booking Request</h2></div><button type="button" data-close-reject aria-label="Close rejection dialog">×</button></header><div class="booking-modal-body" data-reject-body></div><footer><button class="booking-secondary-button" type="button" data-close-reject>Cancel</button><button class="booking-danger-button" type="button" data-confirm-rejection>Confirm Rejection</button></footer></section>
+
+  <div class="booking-toast" data-booking-toast role="status" aria-live="polite" hidden></div>
+</body>
+</html>

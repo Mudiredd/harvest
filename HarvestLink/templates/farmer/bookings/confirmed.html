@@ -1,0 +1,48 @@
+{% extends "farmer/base.html" %}
+{% block title %}Booking Status{% endblock %}
+{% block screen %}
+<main class="mobile-screen confirmation-screen">
+  <div class="confirmation-content">
+    <div class="confirmation-check">✓</div>
+    <h1>Booking Status</h1>
+    <p class="confirmation-subtitle">A digital token is available only after an approved slot booking.</p>
+    <dl class="confirmation-details">
+      <div>
+        <dt>Booking Reference</dt>
+        <dd>{{ booking.public_ref }}</dd>
+      </div>
+      <div>
+        <dt>Farmer</dt>
+        <dd>{{ booking.farmer_name }}</dd>
+      </div>
+      <div>
+        <dt>Crop</dt>
+        <dd>{{ booking.crop_name }}</dd>
+      </div>
+      <div>
+        <dt>Quantity</dt>
+        <dd>{{ '%.2f'|format(booking.quantity_kg/100) if booking.quantity_unit.lower().startswith('quintal') else booking.quantity_kg }} {{ booking.quantity_unit }}</dd>
+      </div>
+      <div>
+        <dt>Centre</dt>
+        <dd>{{ booking.centre_name }}</dd>
+      </div>
+      <div>
+        <dt>Date</dt>
+        <dd>{{ booking.procurement_date }}</dd>
+      </div>
+      <div>
+        <dt>Queue Position</dt>
+        <dd>{{ booking.queue_position }}</dd>
+      </div>
+      <div>
+        <dt>Status</dt>
+        <dd>{{ booking.procurement_status }}</dd>
+      </div>
+    </dl>
+    <a class="confirmation-secondary" href="{{ url_for('farmer.my_bookings') }}">My Bookings</a>
+    <a class="confirmation-secondary" href="{{ url_for('farmer.my_tokens') }}">Digital Tokens</a>
+    <a class="confirmation-secondary" href="{{ url_for('farmer.dashboard') }}">Back to Dashboard</a>
+  </div>
+</main>
+{% endblock %}

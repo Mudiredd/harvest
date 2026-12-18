@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Generate Reports | HarvestLink Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-design-tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-layout.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-reports.css') }}">
+  <script src="{{ url_for('static', filename='procurement_center/js/admin-dashboard.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='procurement_center/js/admin-reports.js') }}" defer></script>
+</head>
+<body class="admin-dashboard-body">
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin navigation">
+      <div class="admin-sidebar-head">
+        <a class="admin-brand" href="{{ url_for('procurement_center_dashboard') }}" aria-label="HarvestLink Dashboard"><img src="{{ url_for('asset_library', asset_path='svg/branding/harvestlink_wordmark.svg') }}" alt="HarvestLink"></a>
+        <button class="admin-icon-button admin-sidebar-close" type="button" data-close-drawer aria-label="Close navigation">×</button>
+      </div>
+      <nav class="admin-sidebar-nav">
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_dashboard') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/home.svg') }}" alt=""><span>Dashboard</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_manage_farmers') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""><span>Manage Farmers</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_schedules') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""><span>Create Procurement Schedules</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_bookings') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/check.svg') }}" alt=""><span>Manage Booking Requests</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_tokens') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/qr.svg') }}" alt=""><span>Generate Digital Tokens</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_queue') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/hourglass.svg') }}" alt=""><span>Manage Queue</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_procurement') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/crop.svg') }}" alt=""><span>Update Procurement</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_rescheduling') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar_clock.svg') }}" alt=""><span>Manage Rescheduling</span></a>
+        <a class="admin-nav-item active" href="{{ url_for('procurement_center_reports') }}" aria-current="page"><img src="{{ url_for('asset_library', asset_path='svg/icons/info.svg') }}" alt=""><span>Generate Reports</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt=""><span>Profile &amp; Settings</span></a>
+      </nav>
+    </aside>
+    <button class="admin-drawer-backdrop" type="button" data-close-drawer aria-label="Close navigation"></button>
+
+    <div class="admin-workspace">
+      <header class="admin-topbar">
+        <div class="admin-topbar-left">
+          <button class="admin-icon-button admin-menu-button" type="button" data-open-drawer aria-controls="admin-sidebar" aria-expanded="false" aria-label="Open navigation"><span></span><span></span><span></span></button>
+          <div><p class="admin-page-title">Generate Reports</p><p class="admin-centre-name">Greenfield Procurement Centre</p></div>
+        </div>
+        <div class="admin-topbar-actions">
+          <div class="admin-popover-wrap"><button class="admin-icon-button notification-button" type="button" data-notification-toggle aria-expanded="false" aria-label="Notifications"><img src="{{ url_for('asset_library', asset_path='svg/icons/bell.svg') }}" alt=""><span class="notification-dot" aria-hidden="true"></span></button><div class="admin-popover notification-popover" data-notification-menu hidden><strong>Notifications</strong><p>Report preview data is ready for filtering.</p></div></div>
+          <div class="admin-popover-wrap"><button class="admin-profile-button" type="button" data-profile-toggle aria-expanded="false"><span class="admin-avatar" aria-hidden="true">RA</span><span class="admin-profile-name">Ramesh Admin</span><span class="profile-chevron" aria-hidden="true">⌄</span></button><div class="admin-popover profile-popover" data-profile-menu hidden><a href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt="">My Profile</a><a href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt="">Settings</a><a href="{{ url_for('procurement_center_login') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/logout.svg') }}" alt="">Logout</a></div></div>
+        </div>
+      </header>
+
+      <main class="admin-main-content reports-main">
+        <nav class="reports-breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('procurement_center_dashboard') }}">Dashboard</a><span>/</span><span aria-current="page">Generate Reports</span></nav>
+        <section class="admin-intro reports-intro"><div><p class="admin-eyebrow">Operational analytics</p><h1>Generate Reports</h1><p>View procurement performance, booking activity, and centre operations.</p></div></section>
+
+        <section class="reports-filter-panel" aria-label="Report filters">
+          <div class="reports-filter-grid">
+            <div class="reports-filter-field"><label for="report-type">Report Type</label><select id="report-type"><option value="procurement-summary">Procurement Summary</option><option value="booking-report">Booking Report</option><option value="farmer-activity">Farmer Activity</option><option value="schedule-performance">Schedule Performance</option></select></div>
+            <div class="reports-filter-field"><label for="report-from">From Date</label><input id="report-from" type="date" value="2026-12-10"></div>
+            <div class="reports-filter-field"><label for="report-to">To Date</label><input id="report-to" type="date" value="2026-12-18"></div>
+            <div class="reports-filter-field"><label for="report-crop">Crop Type</label><select id="report-crop"><option value="all">All Crops</option><option>Paddy</option><option>Wheat</option><option>Maize</option><option>Cotton</option><option>Chilli</option><option>Turmeric</option></select></div>
+            <div class="reports-filter-field"><label for="report-status">Report Status</label><select id="report-status"><option value="all">All</option><option value="Pending">Pending</option><option value="Approved">Approved</option><option value="Rejected">Rejected</option><option value="Completed">Completed</option><option value="Cancelled">Cancelled</option></select></div>
+          </div>
+          <div class="reports-filter-actions"><button type="button" class="reports-secondary-button" data-reset-report>Reset Filters</button><button type="button" class="reports-primary-button" data-generate-report><img src="{{ url_for('asset_library', asset_path='svg/icons/info.svg') }}" alt="">Generate Report</button></div>
+        </section>
+
+        <section class="reports-summary-grid" aria-label="Report summary">
+          <article class="admin-stat-card reports-stat"><div class="admin-stat-icon olive"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""></div><div class="admin-stat-content"><p>Total Schedules</p><strong data-total-schedules>0</strong><span>Filtered schedules</span></div></article>
+          <article class="admin-stat-card reports-stat"><div class="admin-stat-icon golden"><img src="{{ url_for('asset_library', asset_path='svg/icons/check.svg') }}" alt=""></div><div class="admin-stat-content"><p>Total Bookings</p><strong data-total-bookings>0</strong><span>All booking records</span></div></article>
+          <article class="admin-stat-card reports-stat"><div class="admin-stat-icon pastel"><img src="{{ url_for('asset_library', asset_path='svg/icons/crop.svg') }}" alt=""></div><div class="admin-stat-content"><p>Total Approved Quantity</p><strong data-total-approved>0 <small>Qtl</small></strong><span>Approved across bookings</span></div></article>
+          <article class="admin-stat-card reports-stat"><div class="admin-stat-icon purple"><img src="{{ url_for('asset_library', asset_path='svg/icons/hourglass.svg') }}" alt=""></div><div class="admin-stat-content"><p>Total Actual Procurement</p><strong data-total-actual>0 <small>Qtl</small></strong><span>Physically received</span></div></article>
+        </section>
+
+        <section class="reports-overview-grid" aria-label="Report visualizations">
+          <article class="admin-panel reports-chart-panel"><header class="admin-panel-header"><div><p class="admin-panel-eyebrow">Quantity comparison</p><h2>Procurement Overview</h2></div><span class="reports-preview-label">Preview data</span></header><div class="reports-procurement-chart" data-procurement-chart role="img" aria-label="Procurement overview chart"></div></article>
+          <article class="admin-panel reports-chart-panel"><header class="admin-panel-header"><div><p class="admin-panel-eyebrow">Booking distribution</p><h2>Booking Status</h2></header><div class="reports-status-chart" data-status-chart role="img" aria-label="Booking status chart"></div></article>
+          <article class="admin-panel reports-chart-panel reports-crop-panel"><header class="admin-panel-header"><div><p class="admin-panel-eyebrow">Crop comparison</p><h2>Crop-wise Procurement</h2></div></header><div class="reports-crop-chart" data-crop-chart role="img" aria-label="Crop-wise procurement chart"></div></article>
+        </section>
+
+        <section class="admin-panel reports-data-panel" aria-labelledby="report-data-heading">
+          <header class="admin-panel-header reports-data-header"><div><p class="admin-panel-eyebrow">Detailed records</p><h2 id="report-data-heading">Report Data</h2></div><div class="reports-export-actions"><button type="button" class="reports-secondary-button" data-export-csv>Download CSV</button><button type="button" class="reports-secondary-button" data-export-pdf>Download PDF</button><button type="button" class="reports-primary-button" data-print-report>Print Report</button></div></header>
+          <div class="reports-table-tools"><div class="reports-table-search"><label for="report-search">Search report</label><div><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""><input id="report-search" type="search" placeholder="Schedule ID or crop"></div></div><div><label for="report-sort">Sort</label><select id="report-sort"><option value="latest">Latest date</option><option value="oldest">Oldest date</option><option value="approved-high">Highest approved</option><option value="actual-high">Highest actual</option></select></div></div>
+          <div class="reports-loading" data-reports-loading hidden><span aria-hidden="true"></span><p>Generating report…</p></div>
+          <div class="reports-table-wrap"><table class="admin-table reports-table"><thead><tr><th>Schedule ID</th><th>Crop</th><th>Procurement Date</th><th>Required</th><th>Approved</th><th>Actual Received</th><th>Remaining</th><th>Total Bookings</th><th>Completed</th><th>Status</th><th>Actions</th></tr></thead><tbody data-reports-table></tbody></table></div>
+          <div class="reports-mobile-list" data-reports-mobile></div>
+          <div class="reports-empty" data-reports-empty hidden><img src="{{ url_for('asset_library', asset_path='svg/icons/info.svg') }}" alt=""><h3>No report records found</h3><p>Change the filters or report search to see more results.</p></div>
+          <footer class="reports-pagination"><p data-reports-summary></p><div><label for="reports-page-size">Rows</label><select id="reports-page-size"><option value="6">6</option><option value="10">10</option><option value="20">20</option></select><button type="button" data-reports-prev>Previous</button><span data-reports-page>Page 1</span><button type="button" data-reports-next>Next</button></div></footer>
+        </section>
+        <p class="reports-preview-disclaimer">Fictional sample data for UI demonstration. No SQLite data or live report API is currently connected.</p>
+      </main>
+    </div>
+  </div>
+
+  <div class="reports-overlay" data-details-backdrop hidden></div>
+  <aside class="reports-details-drawer" data-details-drawer aria-hidden="true" aria-labelledby="report-details-heading"><header><div><p class="admin-panel-eyebrow">Schedule report</p><h2 id="report-details-heading">Report Details</h2></div><button type="button" data-close-details aria-label="Close report details">×</button></header><div class="reports-details-content" data-details-content></div></aside>
+  <div class="reports-toast" data-reports-toast role="status" aria-live="polite" hidden></div>
+</body>
+</html>

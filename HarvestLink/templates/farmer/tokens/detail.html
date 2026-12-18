@@ -1,0 +1,20 @@
+{% extends "farmer/base.html" %}
+{% block title %}Your Digital Token{% endblock %}
+{% block screen %}
+<main class="mobile-screen digital-token-screen">
+  <header class="mobile-topbar token-topbar">
+    <a class="screen-back light-back" href="{{ url_for('farmer.my_tokens') }}" aria-label="Back to digital tokens"><span aria-hidden="true">←</span></a>
+    <h1>Your Digital Token</h1>
+  </header>
+  <section class="digital-token-card">
+    <div class="token-brand-mark"><img src="{{ url_for('asset_library', asset_path='svg/branding/harvestlink_leaf_mark.svg') }}" alt=""><h2>HarvestLink</h2></div>
+    <div class="digital-token-info">
+      <h3>Token Number</h3>
+      <p class="digital-token-number">{{ booking.token_number }}</p>
+      <div class="token-date-time"><div><span>Date</span><strong>{{ booking.procurement_date }}</strong></div><div><span>Queue</span><strong>{{ booking.queue_position }}</strong></div></div>
+    </div>
+    <p class="token-instruction">{{ booking.crop_name }} · {{ booking.centre_name }}<br>Booking {{ booking.public_ref }}</p>
+    <a class="auth-submit" href="{{ url_for('farmer.booking_queue', public_ref=booking.public_ref) }}">Track Queue</a>
+  </section>
+</main>
+{% endblock %}

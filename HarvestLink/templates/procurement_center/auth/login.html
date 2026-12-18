@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Admin Login | HarvestLink</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-design-tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-layout.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-components.css') }}">
+  <script src="{{ url_for('static', filename='procurement_center/js/admin-auth.js') }}" defer></script>
+</head>
+<body class="admin-auth-body">
+  <main class="admin-auth-page">
+    <aside class="admin-auth-brand" aria-label="HarvestLink administration">
+      <div class="admin-auth-brand-inner">
+        <img class="admin-auth-brand-logo" src="{{ url_for('asset_library', asset_path='svg/branding/harvestlink_wordmark.svg') }}" alt="HarvestLink">
+        <div class="admin-auth-brand-copy">
+          <h1>Procurement Centre Administration</h1>
+          <p>Manage farmers, schedules, booking requests, queues and procurement updates from one clear workspace.</p>
+        </div>
+      </div>
+      <div class="admin-auth-brand-foot">HarvestLink · Procurement Operations</div>
+    </aside>
+
+    <section class="admin-auth-panel" aria-labelledby="admin-login-title">
+      <div class="admin-auth-card">
+        <nav class="admin-auth-tabs" aria-label="Account access">
+          <a class="admin-auth-tab active" href="{{ url_for('procurement_center_login') }}" aria-current="page">Login</a>
+          <a class="admin-auth-tab" href="{{ url_for('procurement_center_register') }}">Register</a>
+        </nav>
+
+        <header class="admin-auth-card-header">
+          <h2 id="admin-login-title">Welcome back</h2>
+          <p>Sign in to your Procurement Centre workspace.</p>
+        </header>
+
+        <form class="admin-auth-form" data-admin-auth-form novalidate>
+          <div class="admin-auth-fields">
+            <div class="admin-field">
+              <label for="admin-login-email">Email or mobile number</label>
+              <div class="admin-input-wrap">
+                <img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt="" aria-hidden="true">
+                <input id="admin-login-email" name="identity" type="text" autocomplete="username" placeholder="Enter your email or mobile number" required>
+              </div>
+            </div>
+
+            <div class="admin-field">
+              <label for="admin-login-password">Password</label>
+              <div class="admin-input-wrap">
+                <img src="{{ url_for('asset_library', asset_path='svg/icons/lock.svg') }}" alt="" aria-hidden="true">
+                <input id="admin-login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+                <button class="password-toggle" type="button" data-password-target="admin-login-password" aria-label="Show password">Show</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-auth-options">
+            <a class="admin-auth-link" href="#" aria-label="Password recovery preview">Forgot password?</a>
+          </div>
+
+          <p class="admin-auth-error" data-preview-message role="status">UI preview only. Authentication and dashboard navigation will be connected after the Admin UI screens are approved.</p>
+          <button class="admin-auth-submit" type="submit">Login</button>
+        </form>
+
+        <p class="admin-auth-footer">Restricted access for authorised Procurement Centre administrators.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

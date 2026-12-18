@@ -1,0 +1,16 @@
+{% extends "farmer/base.html" %}
+{% block title %}Digital Tokens{% endblock %}
+{% block screen %}
+<main class="mobile-screen bookings-screen token-list-screen">
+  <header class="mobile-topbar"><a class="screen-back light-back" href="{{ url_for('farmer.dashboard') }}" aria-label="Back to dashboard">←</a><h1>Digital Tokens</h1></header>
+  <section class="booking-list-section token-list-section" aria-label="Approved crop tokens">
+    {% for token in tokens %}
+    <a class="token-list-card" href="{{ url_for('farmer.view_token', booking_ref=token.public_ref) }}"><span class="token-list-icon" aria-hidden="true">✓</span><span class="token-list-copy"><strong>{{ token.crop_name }} · {{ token.token_number }}</strong><small>{{ token.procurement_date }} · {{ token.centre_name }} · Queue {{ token.queue_position }}</small></span><span class="token-list-arrow" aria-hidden="true">→</span></a>
+    {% else %}
+    <div class="mobile-empty-state"><h2>No digital tokens yet</h2><p>A token is created after you book a schedule slot and the procurement centre approves your request.</p><a class="auth-submit" href="{{ url_for('farmer.procurement_schedule') }}">View Schedule</a></div>
+    {% endfor %}
+  </section>
+  {% set active_page = "tokens" %}
+  {% include "farmer/shared/mobile-bottom-nav.html" %}
+</main>
+{% endblock %}

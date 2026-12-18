@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Maize plant">
+  <path fill="#dce9b4" d="M21 139c24-13 94-13 118 0-23 13-95 13-118 0Z"/>
+  <path fill="none" stroke="#64811f" stroke-linecap="round" stroke-width="8" d="M80 137V43"/>
+  <path fill="#75a52b" stroke="#4f7419" stroke-width="4" d="M77 106C47 97 38 79 35 58c23 6 39 20 42 48Zm7-17c29-3 43-17 49-36-25 0-43 12-49 36Zm-5 38c-26-2-38-13-45-28 22 2 37 10 45 28Z"/>
+  <path fill="#efc84b" stroke="#ac7e19" stroke-width="4" d="M89 53c13 2 21 12 20 26-1 18-13 31-23 31-10 0-18-13-18-29 0-17 7-29 21-28Z"/>
+  <path fill="none" stroke="#fff0a0" stroke-linecap="round" stroke-width="2" d="M79 62v37m9-39v47m9-42v38"/>
+  <path fill="none" stroke="#b48222" stroke-linecap="round" stroke-width="2" d="M80 48c-3-10-10-14-17-17m30 18c5-10 12-14 19-17"/>
+</svg>

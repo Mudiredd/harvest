@@ -1,8 +1,10 @@
-"""Development-only authentication helpers for the HarvestLink demo account."""
+"""Authentication helpers for farmer accounts and the local demo account."""
 
 import hmac
+from werkzeug.security import check_password_hash
 
 from flask import current_app
+from database.database import get_db
 
 
 def authenticate_demo_farmer(mobile: str, password: str) -> dict[str, str] | None:
@@ -21,3 +23,25 @@ def authenticate_demo_farmer(mobile: str, password: str) -> dict[str, str] | Non
 	):
 		return {"id": "demo-farmer", "name": "Test Farmer", "mobile": expected_mobile}
 	return None
+
+
+def authenticate_farmer(mobile: str, password: str) -> dict[str, str] | None:
+	"""Authenticate a registered farmer, falling back to enabled demo auth."""
+	farmer = authenticate_demo_farmer(mobile, password)
+	if farmer is not None:
+		return farmer
+
+	row = get_db().execute(
+		"SELECT id, name, phone, password_hash FROM farmers "
+		"WHERE phone = ? AND active = 1",
+		(mobile.strip(),),
+	).fetchone()
+	if row is None or not row["password_hash"]:
+		return None
+	try:
+		password_matches = check_password_hash(row["password_hash"], password)
+	except (ValueError, TypeError):
+		return None
+	if not password_matches:
+		return None
+	return {"id": str(row["id"]), "name": row["name"], "mobile": row["phone"]}

@@ -1,0 +1,76 @@
+{% extends "farmer/base.html" %}
+{% block title %}Confirm Booking{% endblock %}
+{% block screen %}
+<main class="mobile-screen booking-slot-screen">
+  <header class="mobile-topbar booking-slot-topbar">
+    <a class="screen-back light-back" href="{{ url_for('farmer.procurement_schedule') }}" aria-label="Back to schedules">←</a>
+    <h1>Book Schedule Slot</h1>
+  </header>
+
+  <section class="booking-slot-content" aria-label="Booking slot details">
+    {% if booking_error %}<div class="booking-slot-alert" role="alert">{{ booking_error }}</div>{% endif %}
+
+    {% if submission and schedule %}
+    <article class="booking-slot-card schedule-summary-card">
+      <header class="booking-slot-card-header">
+        <div>
+          <span>Selected schedule</span>
+          <h2>{{ schedule.centre_name }}</h2>
+        </div>
+        <span class="booking-slot-status"><span aria-hidden="true"></span> Open slot</span>
+      </header>
+      <dl class="booking-slot-summary-grid">
+        <div>
+          <dt>Procurement date</dt>
+          <dd>{{ schedule.procurement_date }}</dd>
+        </div>
+        <div>
+          <dt>Time</dt>
+          <dd>{% if schedule.start_time %}{{ schedule.start_time }}{% if schedule.end_time %} – {{ schedule.end_time }}{% endif %}{% else %}Not specified{% endif %}</dd>
+        </div>
+        <div>
+          <dt>Crop</dt>
+          <dd>{{ schedule.crop_name }}{% if schedule.crop_variety %}<small> · {{ schedule.crop_variety }}</small>{% endif %}</dd>
+        </div>
+        <div>
+          <dt>Available capacity</dt>
+          <dd>{{ slot_remaining_display }} {{ quantity_unit }}</dd>
+        </div>
+      </dl>
+    </article>
+
+    <article class="booking-slot-card submitted-crop-card">
+      <header class="booking-slot-card-header compact">
+        <div><span>Your submission</span><h2>{{ submission.crop_name }}</h2></div>
+        <span class="submission-reference">{{ submission.reference }}</span>
+      </header>
+      <div class="submitted-crop-values">
+        <div><span>Submitted quantity</span><strong>{{ submission.quantity }} {{ submission.quantity_unit }}</strong></div>
+        <div><span>Available to book</span><strong>{{ submitted_available_display }} {{ quantity_unit }}</strong></div>
+      </div>
+    </article>
+
+    <form class="booking-slot-card booking-quantity-card" method="post" action="{{ url_for('farmer.request_schedule_booking', schedule_id=schedule.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <header>
+        <span>Enter booking quantity</span>
+        <h2>How much do you want to book?</h2>
+      </header>
+      <label class="booking-quantity-field" for="booking-quantity">
+        <span>Quantity ({{ quantity_unit }})</span>
+        <div><input id="booking-quantity" name="quantity" type="number" min="{{ quantity_min }}" max="{{ quantity_max }}" step="{{ quantity_step }}" inputmode="decimal" placeholder="0.00" required><strong>{{ quantity_unit }}</strong></div>
+      </label>
+      <p class="booking-limit-note">Maximum: <strong>{{ quantity_max }} {{ quantity_unit }}</strong></p>
+      <button class="booking-confirm-button" type="submit"><span>Confirm &amp; Send Request</span><span aria-hidden="true">→</span></button>
+      <p class="booking-pending-note"><span aria-hidden="true">i</span> Your request remains pending until the procurement centre approves it.</p>
+    </form>
+    {% else %}
+    <div class="booking-slot-empty">
+      <h2>Booking unavailable</h2>
+      <p>Submit crop details and choose an open matching schedule slot.</p>
+      <a class="booking-confirm-button" href="{{ url_for('farmer.crop_submission') }}">Submit Crop Details</a>
+    </div>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

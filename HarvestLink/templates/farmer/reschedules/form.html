@@ -1,0 +1,12 @@
+{% extends "farmer/base.html" %}
+{% block title %}Request Rescheduling{% endblock %}
+{% block screen %}
+<main class="mobile-screen opportunity-detail-screen">
+  <header class="mobile-topbar"><a class="screen-back light-back" href="{{ url_for('farmer.my_bookings') }}" aria-label="Back to my bookings">←</a><h1>Request Rescheduling</h1></header>
+  <section class="opportunity-detail-content"><article class="profile-card"><p class="eyebrow">Current booking</p><h2>{{ booking.crop_name }}</h2><p>{{ booking.centre_name }} · {{ booking.procurement_date }}{% if booking.start_time %} · {{ booking.start_time }}{% endif %}</p>{% if booking.token_number %}<p>Token {{ booking.token_number }}</p>{% endif %}<p>Booking reference {{ booking.public_ref }}</p></article>
+  {% if reschedule_error %}<p class="notice" role="alert">{{ reschedule_error }}</p>{% endif %}
+  <form class="profile-card reschedule-request-form" method="post" action="{{ url_for('farmer.reschedule_booking', public_ref=booking.public_ref) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><p class="reschedule-form-intro">Tell the procurement centre why you need a different date. Your current booking stays unchanged until they review your request.</p><label class="crop-field" for="reason"><span>Reason for rescheduling</span><textarea id="reason" name="reason" rows="4" maxlength="500" placeholder="Explain why you need to change your schedule" required>{{ form.reason if form else '' }}</textarea></label><label class="crop-field" for="preferred-date"><span>Preferred Alternative Date (optional)</span><input id="preferred-date" name="preferred_date" type="date" min="{{ booking.procurement_date }}" value="{{ form.preferred_date if form else '' }}"></label><button class="auth-submit" type="submit">Submit Request</button></form>
+  </section>
+  {% if reschedule_request_sent %}<dialog class="crop-saved-dialog" data-reschedule-sent-dialog aria-labelledby="reschedule-sent-title" aria-describedby="reschedule-sent-description"><div class="crop-saved-dialog-content"><div class="crop-saved-check" aria-hidden="true"><span>✓</span></div><p class="crop-saved-eyebrow">Request sent</p><h2 id="reschedule-sent-title">Your request was sent</h2><p id="reschedule-sent-description">The procurement centre will review your rescheduling request. You can follow its status in the Reschedules section.</p><button class="auth-submit" type="button" data-close-reschedule-sent>Continue to Dashboard</button></div></dialog>{% endif %}
+</main>
+{% endblock %}

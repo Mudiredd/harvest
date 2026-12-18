@@ -1,0 +1,162 @@
+.admin-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: var(--pc-space-8);
+  padding: 4px;
+  background: #F4F5EC;
+  border: 1px solid var(--pc-border);
+  border-radius: var(--pc-radius-sm);
+}
+
+.admin-auth-tab {
+  min-height: 42px;
+  display: grid;
+  place-items: center;
+  color: var(--pc-text-muted);
+  border-radius: 4px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.admin-auth-tab.active {
+  color: var(--pc-white);
+  background: var(--pc-dark-olive);
+}
+
+.admin-auth-form { display: grid; gap: var(--pc-space-5); }
+.admin-auth-fields { display: grid; gap: var(--pc-space-4); }
+.admin-auth-fields.two-column { grid-template-columns: 1fr 1fr; }
+
+.admin-field { display: grid; gap: var(--pc-space-2); }
+.admin-field label { font-size: 0.875rem; font-weight: 700; }
+
+.admin-input-wrap {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: var(--pc-space-3);
+  padding: 0 var(--pc-space-4);
+  border: 1px solid var(--pc-border-strong);
+  border-radius: var(--pc-radius-sm);
+  background: var(--pc-white);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.admin-input-wrap:focus-within {
+  border-color: var(--pc-olive);
+  box-shadow: 0 0 0 3px rgb(128 151 45 / 14%);
+}
+
+.admin-input-wrap img {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  opacity: 0.78;
+}
+
+.admin-input-wrap input {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  padding: 0;
+  color: var(--pc-dark-purple);
+  background: transparent;
+  border: 0;
+  outline: 0;
+}
+
+.admin-input-wrap input::placeholder { color: #98969B; }
+
+.password-toggle {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  padding: 0;
+  color: var(--pc-dark-olive);
+  background: transparent;
+  border: 0;
+  border-radius: var(--pc-radius-sm);
+  cursor: pointer;
+  font-weight: 800;
+}
+.password-toggle:hover { background: var(--pc-pastel-green); }
+.password-toggle:focus-visible,
+.admin-auth-submit:focus-visible,
+.admin-auth-tab:focus-visible,
+.admin-auth-link:focus-visible {
+  outline: 3px solid rgb(128 151 45 / 30%);
+  outline-offset: 2px;
+}
+
+.admin-auth-options {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.admin-auth-link {
+  color: var(--pc-dark-olive);
+  font-size: 0.875rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+.admin-auth-link:hover { text-decoration: underline; }
+
+.admin-auth-submit {
+  min-height: 50px;
+  width: 100%;
+  border: 0;
+  border-radius: var(--pc-radius-sm);
+  color: var(--pc-white);
+  background: var(--pc-olive);
+  cursor: pointer;
+  font-weight: 800;
+  box-shadow: 0 8px 18px rgb(128 151 45 / 18%);
+}
+.admin-auth-submit:hover { background: var(--pc-dark-olive); }
+
+.admin-auth-preview-note,
+.admin-auth-error {
+  margin: 0;
+  padding: var(--pc-space-3) var(--pc-space-4);
+  border-radius: var(--pc-radius-sm);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.admin-auth-preview-note {
+  color: var(--pc-dark-purple);
+  background: var(--pc-cream);
+  border-left: 4px solid var(--pc-golden);
+}
+.admin-auth-error {
+  display: none;
+  color: var(--pc-deep-red);
+  background: #FFF1F0;
+  border-left: 4px solid var(--pc-coral);
+}
+.admin-auth-error.visible { display: block; }
+
+.admin-auth-footer {
+  margin-top: var(--pc-space-6);
+  color: var(--pc-text-muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .admin-auth-card-header { margin-bottom: var(--pc-space-6); }
+  .admin-auth-tabs { margin-bottom: var(--pc-space-6); }
+  .admin-auth-fields.two-column { grid-template-columns: 1fr 1fr; }
+  .admin-auth-form { gap: var(--pc-space-4); }
+  .admin-auth-fields { gap: var(--pc-space-3); }
+}
+
+@media (max-width: 760px) and (min-width: 681px) {
+  .admin-auth-fields.two-column { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 680px) {
+  .admin-auth-card-header { margin-bottom: var(--pc-space-6); }
+  .admin-auth-tabs { margin-bottom: var(--pc-space-6); }
+  .admin-auth-fields.two-column { grid-template-columns: 1fr; }
+}

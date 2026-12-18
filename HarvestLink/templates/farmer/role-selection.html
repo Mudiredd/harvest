@@ -1,0 +1,26 @@
+{% extends "farmer/base.html" %}
+{% block title %}Choose Account Type{% endblock %}
+{% block screen %}
+<main class="mobile-screen role-selection-screen">
+  <a class="screen-back role-back" href="{{ url_for('home') }}" aria-label="Back to welcome page"><span aria-hidden="true">←</span></a>
+  <section class="role-selection-content">
+    <img class="role-selection-logo" src="{{ url_for('asset_library', asset_path='svg/branding/harvestlink_leaf_mark.svg') }}" alt="">
+    <p class="eyebrow">Welcome to HarvestLink</p>
+    <h1>How will you use<br>HarvestLink?</h1>
+    <p class="role-intro">Choose your account type to continue.</p>
+    <div class="role-choice-list">
+      <a class="role-choice-card" href="{{ url_for('farmer.login') }}">
+        <span class="role-choice-icon"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""></span>
+        <span class="role-choice-copy"><strong>Farmer</strong><small>Submit crops and manage procurement bookings</small></span>
+        <span class="role-choice-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="role-choice-card" href="{{ url_for('procurement_center_login') }}">
+        <span class="role-choice-icon"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt=""></span>
+        <span class="role-choice-copy"><strong>Procurer</strong><small>Manage schedules and procurement centre operations</small></span>
+        <span class="role-choice-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+  <img class="role-selection-landscape" src="{{ url_for('asset_library', asset_path='png/illustrations/paddy_field_landscape.png') }}" alt="">
+</main>
+{% endblock %}

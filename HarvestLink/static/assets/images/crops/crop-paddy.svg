@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Paddy plant">
+  <path fill="#dce9b4" d="M21 139c24-13 94-13 118 0-23 13-95 13-118 0Z"/>
+  <path fill="none" stroke="#66851f" stroke-linecap="round" stroke-width="7" d="M80 137V43m0 45C59 83 48 69 39 52m41 53c21-4 34-19 42-38M80 74C64 68 56 53 53 35m27 59c18-8 25-23 27-40"/>
+  <g fill="#e9b33a" stroke="#a87913" stroke-width="3">
+    <ellipse cx="36" cy="47" rx="8" ry="17" transform="rotate(-35 36 47)"/><ellipse cx="45" cy="62" rx="7" ry="15" transform="rotate(-35 45 62)"/>
+    <ellipse cx="52" cy="30" rx="7" ry="14" transform="rotate(-22 52 30)"/><ellipse cx="117" cy="54" rx="8" ry="17" transform="rotate(35 117 54)"/>
+    <ellipse cx="125" cy="70" rx="7" ry="14" transform="rotate(35 125 70)"/><ellipse cx="108" cy="89" rx="8" ry="16" transform="rotate(35 108 89)"/>
+  </g>
+  <path fill="#75a52b" stroke="#4f7419" stroke-width="3" d="M78 120c-28-4-38-17-44-31 21 1 36 8 44 31Zm5-10c26-3 39-16 45-31-23 0-39 9-45 31Z"/>
+</svg>

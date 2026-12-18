@@ -1,0 +1,16 @@
+{% extends "farmer/base.html" %}
+{% block title %}Reschedules{% endblock %}
+{% block screen %}
+<main class="mobile-screen bookings-screen reschedules-screen">
+  <header class="mobile-topbar"><a class="screen-back light-back" href="{{ url_for('farmer.dashboard') }}" aria-label="Back to dashboard">←</a><h1>Reschedules</h1></header>
+  <section class="booking-list-section reschedule-list-section" aria-label="Your rescheduling requests">
+    {% for item in reschedule_requests %}
+    <article class="reschedule-list-card"><span class="reschedule-status-icon" aria-hidden="true">↻</span><span class="reschedule-list-copy"><strong>{{ item.crop_name }} · {{ item.public_ref }}</strong><small>Centre: {{ item.centre_name }}</small><small>Current schedule: {{ item.current_date }}</small>{% if item.preferred_date %}<small>Requested date: {{ item.preferred_date }}</small>{% endif %}<small>Reason: {{ item.reason }}</small>{% if item.review_note %}<small>Review note: {{ item.review_note }}</small>{% endif %}</span><span class="reschedule-status-badge {{ item.status|lower }}">{{ item.status }}</span></article>
+    {% else %}
+    <div class="mobile-empty-state"><h2>No rescheduling requests</h2><p>When you request a schedule change, its review status will appear here.</p><a class="auth-submit" href="{{ url_for('farmer.my_bookings') }}">View My Bookings</a></div>
+    {% endfor %}
+  </section>
+  {% set active_page = "reschedules" %}
+  {% include "farmer/shared/mobile-bottom-nav.html" %}
+</main>
+{% endblock %}

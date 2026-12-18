@@ -1,0 +1,36 @@
+{% extends "farmer/base.html" %}
+{% block title %}{{ 'Edit Crop Details' if is_edit else 'Submit Crop Details' }}{% endblock %}
+{% block screen %}
+<main class="mobile-screen crop-screen">
+  <header class="mobile-topbar"><a class="screen-back light-back" href="{{ url_for('farmer.dashboard') }}" aria-label="Back to dashboard"><span aria-hidden="true">←</span></a><h1>{{ 'Edit Crop Details' if is_edit else 'Submit Crop Details' }}</h1></header>
+  <div class="crop-hero"><img data-crop-hero src="{{ url_for('static', filename='assets/images/crops/' ~ selected_illustration) }}" alt="Crop illustration"></div>
+  <section class="crop-form-card">
+    {% if form_error %}<p class="notice" role="alert">{{ form_error }}</p>{% endif %}
+    <form method="post" action="{{ form_action|default(url_for('farmer.crop_submission')) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="crop-field" for="crop-type"><span>Crop Type</span><span class="select-wrap"><img data-crop-preview src="{{ url_for('static', filename='assets/images/crops/' ~ selected_illustration) }}" alt=""><select id="crop-type" name="crop_name" required><option value="">Select crop</option><option value="Paddy" {% if selected_crop == 'Paddy' %}selected{% endif %}>Paddy</option><option value="Wheat" {% if selected_crop == 'Wheat' %}selected{% endif %}>Wheat</option><option value="Maize" {% if selected_crop == 'Maize' %}selected{% endif %}>Maize</option><option value="Cotton" {% if selected_crop == 'Cotton' %}selected{% endif %}>Cotton</option></select></span></label>
+      <label class="crop-field" for="crop-variety"><span>Crop Variety (optional)</span><input id="crop-variety" name="crop_variety" type="text" value="{{ form.crop_variety if form else '' }}" placeholder="Enter variety"></label>
+      <label class="crop-field" for="crop-quantity"><span>Total Available Crop Quantity</span><input id="crop-quantity" name="quantity" type="number" min="0.01" step="0.01" value="{{ form.quantity if form else '' }}" placeholder="Enter quantity" required></label>
+      <label class="crop-field" for="quantity-unit"><span>Quantity Unit</span><select id="quantity-unit" name="quantity_unit" required><option value="Quintal" {% if not form or form.quantity_unit=='Quintal' %}selected{% endif %}>Quintal</option><option value="kg" {% if form and form.quantity_unit=='kg' %}selected{% endif %}>kg</option></select></label>
+      <label class="crop-field" for="preferred-centre"><span>Preferred Procurement Centre (optional)</span><input id="preferred-centre" name="preferred_centre" type="text" value="{{ form.preferred_centre if form else '' }}" placeholder="Centre name"></label>
+      <label class="crop-field" for="preferred-from"><span>Preferred From Date</span><span class="date-wrap"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""><input id="preferred-from" name="preferred_from_date" type="date" value="{{ form.preferred_from_date if form else selected_date|default('', true) }}" required></span></label>
+      <label class="crop-field" for="preferred-to"><span>Preferred To Date</span><span class="date-wrap"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""><input id="preferred-to" name="preferred_to_date" type="date" value="{{ form.preferred_to_date if form else '' }}" required></span></label>
+      <label class="crop-field" for="crop-notes"><span>Additional Notes (optional)</span><textarea id="crop-notes" name="notes" rows="3" placeholder="Add any notes">{{ form.notes if form else '' }}</textarea></label>
+      <button class="auth-submit" type="submit">{{ 'Save Changes' if is_edit else 'Submit Details' }}</button>
+    </form>
+  </section>
+  {% if saved_submission %}
+  <dialog class="crop-saved-dialog" data-crop-saved-dialog aria-labelledby="crop-saved-title" aria-describedby="crop-saved-description">
+    <div class="crop-saved-dialog-content">
+      <div class="crop-saved-check" aria-hidden="true"><span>✓</span></div>
+      <p class="crop-saved-eyebrow">Submission received</p>
+      <h2 id="crop-saved-title">Crop details saved!</h2>
+      <p id="crop-saved-description">Your {{ saved_submission.crop_name }} details are saved. A booking and digital token will only be created after you book a slot and the procurement centre approves it.</p>
+      <div class="crop-saved-reference"><span>Submission reference</span><strong>{{ saved_submission.reference }}</strong></div>
+      <button class="auth-submit" type="button" data-close-crop-saved>Continue</button>
+    </div>
+  </dialog>
+  {% endif %}
+  <div class="crop-bottom-landscape" aria-hidden="true"></div>
+</main>
+{% endblock %}

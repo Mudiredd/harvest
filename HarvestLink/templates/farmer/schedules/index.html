@@ -1,0 +1,58 @@
+{% extends "farmer/base.html" %}
+{% block title %}Procurement Schedule{% endblock %}
+{% block screen %}
+<main class="mobile-screen schedule-screen">
+  <header class="mobile-topbar schedule-topbar">
+    <a class="screen-back light-back" href="{{ url_for('farmer.dashboard') }}" aria-label="Back to dashboard"><span aria-hidden="true">←</span></a>
+    <h1>Procurement Schedule</h1>
+  </header>
+  <section class="schedule-content" aria-label="Procurement dates">
+    <div class="schedule-tabs" role="tablist" aria-label="Schedule period">
+      <button class="schedule-tab active" id="upcoming-tab" type="button" role="tab" aria-selected="true" aria-controls="upcoming-panel" data-schedule-tab="upcoming">Upcoming</button>
+      <button class="schedule-tab" id="past-tab" type="button" role="tab" aria-selected="false" aria-controls="past-panel" data-schedule-tab="past">Past</button>
+    </div>
+    {% if booking_error %}<p class="notice" role="alert">{{ booking_error }}</p>{% endif %}
+    <div id="upcoming-panel" class="schedule-panel" role="tabpanel" aria-labelledby="upcoming-tab" data-schedule-panel="upcoming">
+      {% for item in upcoming_schedule %}
+      <article class="schedule-card">
+        <header class="schedule-card-header">
+          <div class="schedule-date-block">
+            <img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt="" aria-hidden="true">
+            <div><span class="schedule-label">Procurement date</span><strong>{{ item.procurement_date }}</strong></div>
+          </div>
+          <span class="schedule-status"><span aria-hidden="true"></span> Available</span>
+        </header>
+
+        <div class="schedule-card-body">
+          <div class="schedule-main-info">
+            <span class="schedule-label">Crop</span>
+            <h2>{{ item.crop_name }}{% if item.crop_variety %} <small>· {{ item.crop_variety }}</small>{% endif %}</h2>
+          </div>
+          <dl class="schedule-details">
+            <div><dt>Centre</dt><dd>{{ item.centre_name }}</dd></div>
+            <div><dt>Time</dt><dd>{% if item.start_time %}{{ item.start_time }}{% if item.end_time %} – {{ item.end_time }}{% endif %}{% else %}Not specified{% endif %}</dd></div>
+            <div><dt>Available capacity</dt><dd>{{ '%.2f'|format(item.remaining_quantity) }} {{ item.display_unit }}</dd></div>
+          </dl>
+        </div>
+
+        <footer class="schedule-card-footer">
+          <span class="schedule-slot-ref">Slot {{ item.public_ref }}</span>
+          <a class="schedule-book-button" href="{{ url_for('farmer.request_schedule_booking', schedule_id=item.id) }}"><span>Book this slot</span><span aria-hidden="true">→</span></a>
+        </footer>
+      </article>
+      {% else %}
+      <div class="schedule-empty">
+        <img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt="" aria-hidden="true">
+        <h2>No available slots</h2>
+        <p>New procurement schedule slots will appear here when they are published.</p>
+      </div>
+      {% endfor %}
+    </div>
+    <div id="past-panel" class="schedule-panel" role="tabpanel" aria-labelledby="past-tab" data-schedule-panel="past" hidden>
+      <p class="schedule-empty">No past schedule items to display.</p>
+    </div>
+  </section>
+  {% set active_page = "schedule" %}
+  {% include "farmer/shared/mobile-bottom-nav.html" %}
+</main>
+{% endblock %}

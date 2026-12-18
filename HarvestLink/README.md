@@ -68,3 +68,21 @@ python -m unittest discover -s tests -v
 - `templates/`: shared, farmer, and admin Jinja template areas.
 - `static/`: design tokens, shared/role-specific CSS and JavaScript, and assets.
 - `tests/`: standard-library unittest coverage for app startup and database setup.
+
+## Multiple-centre provisioning
+
+Provision admins and centres only through the Flask CLI:
+
+```bash
+FLASK_APP=app.py .venv/bin/flask create-centre
+FLASK_APP=app.py .venv/bin/flask create-admin
+FLASK_APP=app.py .venv/bin/flask assign-admin-centre
+```
+
+Do not register admin accounts publicly. The owner fallback for password recovery is:
+
+```bash
+FLASK_APP=app.py .venv/bin/flask reset-admin-password --email admin@example.com
+```
+
+Optional SMTP variables: `HARVESTLINK_SMTP_HOST`, `HARVESTLINK_SMTP_PORT`, `HARVESTLINK_SMTP_USERNAME`, `HARVESTLINK_SMTP_PASSWORD`, `HARVESTLINK_SMTP_TLS`, `HARVESTLINK_SMTP_FROM`. SMTP delivery is not active unless configured and tested.

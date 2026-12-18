@@ -1,0 +1,8 @@
+{% extends "farmer/base.html" %}
+{% block title %}Procurement Status{% endblock %}
+{% block screen %}
+<main class="mobile-screen tracking-screen">
+  <header class="mobile-topbar"><a class="screen-back light-back" href="{{ url_for('farmer.my_bookings') }}">←</a><h1>Track Queue</h1></header>
+  <section class="tracking-card"><div class="current-status-card"><div><h2>{{ booking.crop_name }}</h2><p>{{ booking.centre_name }} · {{ booking.procurement_date }}</p></div><div class="wait-estimate"><span>Digital Token</span><strong>{{ booking.token_number }}</strong></div></div><section class="tracking-card"><h2>Queue Position</h2><p class="queue-position">{{ booking.queue_position }}</p><p>{{ booking.ahead }} booking(s) ahead</p><p><b>Waiting time:</b> {{ booking.waiting_time or 'Waiting time unavailable' }}</p><p><b>Produce status:</b> {{ booking.procurement_status or 'Waiting in Queue' }}</p></section>{% if booking.public_ref %}<a class="auth-submit" href="{{ url_for('farmer.reschedule_booking', public_ref=booking.public_ref) }}">Request Rescheduling</a>{% else %}<a class="auth-submit" href="{{ url_for('farmer.procurement_schedule') }}">View Schedules</a>{% endif %}</section>{% set active_page = "status" %}{% include "farmer/shared/mobile-bottom-nav.html" %}
+</main>
+{% endblock %}

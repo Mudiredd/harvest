@@ -1,0 +1,34 @@
+:root {
+  --pc-cream: #FFFFE3;
+  --pc-white: #FFFFFF;
+  --pc-pastel-green: #DDEEA7;
+  --pc-olive: #80972D;
+  --pc-dark-olive: #627418;
+  --pc-soft-pink: #FCA3A1;
+  --pc-coral: #F75655;
+  --pc-deep-red: #CE3835;
+  --pc-orange: #EB8B39;
+  --pc-golden: #FAC54A;
+  --pc-muted-purple: #80648A;
+  --pc-dark-purple: #49384F;
+
+  --pc-font-heading: "Poppins", "Segoe UI", sans-serif;
+  --pc-font-body: "Inter", "Segoe UI", sans-serif;
+  --pc-space-1: 0.25rem;
+  --pc-space-2: 0.5rem;
+  --pc-space-3: 0.75rem;
+  --pc-space-4: 1rem;
+  --pc-space-5: 1.25rem;
+  --pc-space-6: 1.5rem;
+  --pc-space-8: 2rem;
+  --pc-space-10: 2.5rem;
+  --pc-space-12: 3rem;
+
+  --pc-border: #E3E6D5;
+  --pc-border-strong: #C9CEB1;
+  --pc-text-muted: #746F78;
+  --pc-shadow: 0 16px 40px rgb(73 56 79 / 10%);
+  --pc-radius-sm: 6px;
+  --pc-radius-md: 10px;
+  --pc-radius-lg: 16px;
+}

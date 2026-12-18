@@ -1,0 +1,36 @@
+{% extends "farmer/base.html" %}
+{% block title %}Booking Details{% endblock %}
+{% block screen %}
+<main class="mobile-screen booking-details-screen">
+  <header class="mobile-topbar booking-details-topbar">
+    <a class="screen-back light-back" href="{{ url_for('farmer.my_bookings') }}" aria-label="Back to all bookings"><span aria-hidden="true">←</span></a>
+    <h1>Booking Details</h1>
+  </header>
+  <section class="booking-details-content" aria-label="Selected booking information">
+    <div class="booking-detail-hero">
+      <img src="{{ url_for('asset_library', asset_path='png/illustrations/paddy_plant.png') }}" alt="Paddy crop illustration">
+      <div><p class="detail-eyebrow">Procurement booking</p><h2>{{ booking.reference|default('PADDY1025', true) }}</h2></div>
+      <span class="booking-status {{ booking.status|default('Waiting', true)|lower|replace(' ', '-') }}">{{ booking.status|default('Waiting', true) }}</span>
+    </div>
+    <section class="booking-detail-card" aria-labelledby="booking-overview-heading">
+      <h2 id="booking-overview-heading">Booking Overview</h2>
+      <dl class="booking-detail-list">
+        <div><dt>Crop</dt><dd>{{ booking.crop_name|default('Paddy', true) }}</dd></div>
+        <div><dt>Quantity</dt><dd>{{ booking.quantity|default('20', true) }} {{ booking.unit|default('Quintals', true) }}</dd></div>
+        <div><dt>Procurement date</dt><dd>{{ booking.procurement_date|default('16 Dec 2026', true) }}</dd></div>
+        <div><dt>Time</dt><dd>{{ booking.time|default('10:00 AM', true) }}</dd></div>
+        <div><dt>Centre</dt><dd>{{ booking.location|default('Centre A', true) }}</dd></div>
+        <div><dt>Token number</dt><dd>{{ booking.reference|default('PADDY1025', true) }}</dd></div>
+      </dl>
+    </section>
+    <section class="booking-detail-note" aria-label="Booking reminder">
+      <img src="{{ url_for('asset_library', asset_path='svg/icons/info.svg') }}" alt="">
+      <p>Please arrive at the procurement centre on your scheduled date and keep your token ready.</p>
+    </section>
+    <a class="auth-submit booking-token-link" href="{{ url_for('farmer.view_token') }}">View Token</a>
+    <a class="booking-back-link" href="{{ url_for('farmer.my_bookings') }}">Back to All Bookings</a>
+  </section>
+  {% set active_page = "bookings" %}
+  {% include "farmer/shared/mobile-bottom-nav.html" %}
+</main>
+{% endblock %}

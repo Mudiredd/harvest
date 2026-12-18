@@ -1,0 +1,6 @@
+{% extends "farmer/base.html" %}
+{% block title %}My Offers{% endblock %}
+{% block screen %}<main class="mobile-screen opportunities-screen"><header class="mobile-topbar"><a class="screen-back light-back" href="{{ url_for('farmer.dashboard') }}">←</a><h1>My Offers</h1></header><section class="opportunities-content">{% for offer in offers %}<article class="opportunity-card"><h2>{{ offer.crop_name }}</h2><p>{{ offer.centre_name }} · {{ offer.demand_ref }}</p><p>Reserved: <strong>{{ '%.2f'|format(offer.reserved_quantity_kg/100) }} Quintal</strong></p><p>Received: <strong>{{ '%.2f'|format(offer.received_kg/100) }} Quintal</strong></p><p>Outstanding: <strong>{{ '%.2f'|format(offer.outstanding_kg/100) }} Quintal</strong></p><span class="badge">{{ offer.status }}</span><a class="auth-submit" href="{{ url_for('farmer.offer_detail', public_ref=offer.public_ref) }}">View details</a></article>{% else %}<div class="mobile-empty-state"><h2>No offers yet</h2><p>Reserve a quantity from an active opportunity.</p></div>{% endfor %}</section>
+  {% set active_page = "dashboard" %}
+  {% include "farmer/shared/mobile-bottom-nav.html" %}
+</main>{% endblock %}

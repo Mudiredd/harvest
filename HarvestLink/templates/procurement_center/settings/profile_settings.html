@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Profile &amp; Settings | HarvestLink Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-design-tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-layout.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-profile-settings.css') }}">
+  <script src="{{ url_for('static', filename='procurement_center/js/admin-dashboard.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='procurement_center/js/admin-profile-settings.js') }}" defer></script>
+</head>
+<body class="admin-dashboard-body">
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin navigation">
+      <div class="admin-sidebar-head">
+        <a class="admin-brand" href="{{ url_for('procurement_center_dashboard') }}" aria-label="HarvestLink Dashboard"><img src="{{ url_for('asset_library', asset_path='svg/branding/harvestlink_wordmark.svg') }}" alt="HarvestLink"></a>
+        <button class="admin-icon-button admin-sidebar-close" type="button" data-close-drawer aria-label="Close navigation">×</button>
+      </div>
+      <nav class="admin-sidebar-nav">
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_dashboard') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/home.svg') }}" alt=""><span>Dashboard</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_manage_farmers') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""><span>Manage Farmers</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_schedules') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""><span>Create Procurement Schedules</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_bookings') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/check.svg') }}" alt=""><span>Manage Booking Requests</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_tokens') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/qr.svg') }}" alt=""><span>Generate Digital Tokens</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_queue') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/hourglass.svg') }}" alt=""><span>Manage Queue</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_procurement') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/crop.svg') }}" alt=""><span>Update Procurement</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_rescheduling') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar_clock.svg') }}" alt=""><span>Manage Rescheduling</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_reports') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/info.svg') }}" alt=""><span>Generate Reports</span></a>
+        <a class="admin-nav-item active" href="{{ url_for('procurement_center_profile') }}" aria-current="page"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt=""><span>Profile &amp; Settings</span></a>
+      </nav>
+    </aside>
+    <button class="admin-drawer-backdrop" type="button" data-close-drawer aria-label="Close navigation"></button>
+
+    <div class="admin-workspace">
+      <header class="admin-topbar">
+        <div class="admin-topbar-left">
+          <button class="admin-icon-button admin-menu-button" type="button" data-open-drawer aria-controls="admin-sidebar" aria-expanded="false" aria-label="Open navigation"><span></span><span></span><span></span></button>
+          <div><p class="admin-page-title">Profile &amp; Settings</p><p class="admin-centre-name">Greenfield Procurement Centre</p></div>
+        </div>
+        <div class="admin-topbar-actions">
+          <div class="admin-popover-wrap"><button class="admin-icon-button notification-button" type="button" data-notification-toggle aria-expanded="false" aria-label="Notifications"><img src="{{ url_for('asset_library', asset_path='svg/icons/bell.svg') }}" alt=""><span class="notification-dot" aria-hidden="true"></span></button><div class="admin-popover notification-popover" data-notification-menu hidden><strong>Notifications</strong><p>Profile preview settings are stored only in this browser.</p></div></div>
+          <div class="admin-popover-wrap"><button class="admin-profile-button" type="button" data-profile-toggle aria-expanded="false"><span class="admin-avatar" aria-hidden="true">RA</span><span class="admin-profile-name">Ramesh Admin</span><span class="profile-chevron" aria-hidden="true">⌄</span></button><div class="admin-popover profile-popover" data-profile-menu hidden><a href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt="">My Profile</a><a href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt="">Settings</a><a href="{{ url_for('procurement_center_login') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/logout.svg') }}" alt="">Logout</a></div></div>
+        </div>
+      </header>
+
+      <main class="admin-main-content profile-main">
+        <nav class="profile-breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('procurement_center_dashboard') }}">Dashboard</a><span>/</span><span aria-current="page">Profile &amp; Settings</span></nav>
+        <section class="admin-intro profile-intro"><div><p class="admin-eyebrow">Account management</p><h1>Profile &amp; Settings</h1><p>Manage your account and procurement centre information.</p></div></section>
+
+        <div class="profile-layout">
+          <aside class="profile-overview-column">
+            <article class="admin-panel profile-overview-card">
+              <div class="profile-cover" aria-hidden="true"></div>
+              <div class="profile-overview-body">
+                <div class="profile-avatar-wrap"><span class="profile-avatar" data-profile-avatar>RA</span><button type="button" class="profile-avatar-edit" data-edit-profile aria-label="Edit profile">✎</button></div>
+                <h2 data-profile-name>Ramesh Admin</h2>
+                <p data-profile-designation>Procurement Centre Administrator</p>
+                <span class="profile-status"><i aria-hidden="true"></i> Active Account</span>
+                <dl class="profile-overview-list">
+                  <div><dt>Admin ID</dt><dd>ADM-001</dd></div>
+                  <div><dt>Email</dt><dd data-profile-email>ramesh.admin@harvestlink.test</dd></div>
+                  <div><dt>Mobile</dt><dd data-profile-phone>9876543210</dd></div>
+                  <div><dt>Assigned Centre</dt><dd>Greenfield Procurement Centre</dd></div>
+                  <div><dt>Created</dt><dd>16 Dec 2026</dd></div>
+                </dl>
+                <button type="button" class="profile-primary-button profile-edit-button" data-edit-profile>Edit Profile</button>
+              </div>
+            </article>
+
+            <article class="admin-panel profile-security-card" aria-labelledby="security-heading">
+              <header><div><p class="admin-panel-eyebrow">Security</p><h2 id="security-heading">Account Security</h2></div></header>
+              <dl class="profile-security-list"><div><dt>Password</dt><dd>••••••••••••</dd></div><div><dt>Last Password Updated</dt><dd>12 Dec 2026</dd></div><div><dt>Last Login</dt><dd>18 Dec 2026, 10:42 AM</dd></div></dl>
+              <a class="profile-primary-button profile-change-password" href="{{ url_for('procurement_center_reset_password') }}" aria-label="Change account password">Change Password</a>
+              <p class="profile-security-note">This is a prototype reset-password page. No real account password is changed or stored.</p>
+            </article>
+          </aside>
+
+          <div class="profile-content-column">
+            <section class="admin-panel profile-section" aria-labelledby="personal-heading">
+              <header class="profile-section-header"><div><p class="admin-panel-eyebrow">Account details</p><h2 id="personal-heading">Personal Information</h2></div><button type="button" class="profile-secondary-button" data-edit-profile>Edit</button></header>
+              <form class="profile-personal-form" data-personal-form novalidate>
+                <div class="profile-photo-field">
+                  <span class="profile-photo-preview" data-photo-preview aria-hidden="true">RA</span>
+                  <div><label for="profile-photo">Profile Photo</label><input id="profile-photo" name="photo" type="file" accept="image/png,image/jpeg,image/webp"><small>Optional preview only. No image is uploaded.</small></div>
+                </div>
+                <div class="profile-form-grid">
+                  <div class="profile-field"><label for="profile-full-name">Full Name <span>*</span></label><input id="profile-full-name" name="fullName" type="text" value="Ramesh Admin" disabled><small data-error-name role="alert"></small></div>
+                  <div class="profile-field"><label for="profile-email">Email Address <span>*</span></label><input id="profile-email" name="email" type="email" value="ramesh.admin@harvestlink.test" disabled><small data-error-email role="alert"></small></div>
+                  <div class="profile-field"><label for="profile-mobile">Mobile Number <span>*</span></label><input id="profile-mobile" name="mobile" type="tel" inputmode="numeric" maxlength="10" value="9876543210" disabled><small data-error-mobile role="alert"></small></div>
+                  <div class="profile-field"><label for="profile-designation">Designation</label><input id="profile-designation" name="designation" type="text" value="Procurement Centre Administrator" disabled><small></small></div>
+                </div>
+                <div class="profile-form-actions" data-profile-actions hidden><button type="button" class="profile-secondary-button" data-cancel-profile>Cancel</button><button type="submit" class="profile-primary-button">Save Changes</button></div>
+              </form>
+            </section>
+
+            <section class="admin-panel profile-section" aria-labelledby="centre-heading">
+              <header class="profile-section-header"><div><p class="admin-panel-eyebrow">Assigned location</p><h2 id="centre-heading">Procurement Centre Information</h2></div><span class="profile-readonly-label">Read only</span></header>
+              <dl class="profile-centre-grid"><div><dt>Centre Name</dt><dd>Greenfield Procurement Centre</dd></div><div><dt>Centre ID</dt><dd>CENTRE-001</dd></div><div><dt>Centre Address</dt><dd>12 Market Road, Greenfield</dd></div><div><dt>District</dt><dd>Hyderabad</dd></div><div><dt>State</dt><dd>Telangana</dd></div><div><dt>Contact Number</dt><dd>+91 98765 43210</dd></div><div><dt>Centre Status</dt><dd><span class="profile-status"><i aria-hidden="true"></i> Active</span></dd></div></dl>
+              <p class="profile-readonly-note">Centre identity and assigned location cannot be changed from this page.</p>
+            </section>
+
+            <section class="admin-panel profile-section" aria-labelledby="preferences-heading">
+              <header class="profile-section-header"><div><p class="admin-panel-eyebrow">Account preferences</p><h2 id="preferences-heading">Notification &amp; Language</h2></div></header>
+              <div class="profile-preferences-grid">
+                <div class="profile-toggle-row"><div><strong>Email Notifications</strong><span>Receive account and procurement emails</span></div><label class="profile-toggle"><input type="checkbox" checked data-email-notification><span aria-hidden="true"></span><b>On</b></label></div>
+                <div class="profile-toggle-row"><div><strong>SMS Notifications</strong><span>Receive account and procurement SMS</span></div><label class="profile-toggle"><input type="checkbox" data-sms-notification><span aria-hidden="true"></span><b>Off</b></label></div>
+                <div class="profile-language-field"><label for="preferred-language">Preferred Language</label><select id="preferred-language"><option>English</option><option>Hindi</option><option>Telugu</option></select></div>
+              </div>
+              <p class="profile-preferences-note">Prototype controls only. Notification delivery is not connected to an email or SMS service.</p>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="profile-toast" data-profile-toast role="status" aria-live="polite" hidden></div>
+</body>
+</html>

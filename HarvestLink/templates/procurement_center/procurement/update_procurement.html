@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Update Procurement | HarvestLink Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-design-tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-layout.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-update-procurement.css') }}">
+  <script src="{{ url_for('static', filename='procurement_center/js/admin-dashboard.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='procurement_center/js/admin-update-procurement.js') }}" defer></script>
+</head>
+<body class="admin-dashboard-body">
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin navigation">
+      <div class="admin-sidebar-head">
+        <a class="admin-brand" href="{{ url_for('procurement_center_dashboard') }}" aria-label="HarvestLink Dashboard"><img src="{{ url_for('asset_library', asset_path='svg/branding/harvestlink_wordmark.svg') }}" alt="HarvestLink"></a>
+        <button class="admin-icon-button admin-sidebar-close" type="button" data-close-drawer aria-label="Close navigation">×</button>
+      </div>
+      <nav class="admin-sidebar-nav">
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_dashboard') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/home.svg') }}" alt=""><span>Dashboard</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_manage_farmers') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""><span>Manage Farmers</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_schedules') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""><span>Create Procurement Schedules</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_bookings') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/check.svg') }}" alt=""><span>Manage Booking Requests</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_tokens') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/qr.svg') }}" alt=""><span>Generate Digital Tokens</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_queue') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/hourglass.svg') }}" alt=""><span>Manage Queue</span></a>
+        <a class="admin-nav-item active" href="{{ url_for('procurement_center_procurement') }}" aria-current="page"><img src="{{ url_for('asset_library', asset_path='svg/icons/crop.svg') }}" alt=""><span>Update Procurement</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_rescheduling') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar_clock.svg') }}" alt=""><span>Manage Rescheduling</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_reports') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/info.svg') }}" alt=""><span>Generate Reports</span></a>
+        <a class="admin-nav-item" href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt=""><span>Profile &amp; Settings</span></a>
+      </nav>
+    </aside>
+    <button class="admin-drawer-backdrop" type="button" data-close-drawer aria-label="Close navigation"></button>
+
+    <div class="admin-workspace">
+      <header class="admin-topbar">
+        <div class="admin-topbar-left"><button class="admin-icon-button admin-menu-button" type="button" data-open-drawer aria-controls="admin-sidebar" aria-expanded="false" aria-label="Open navigation"><span></span><span></span><span></span></button><div><p class="admin-page-title">Update Procurement</p><p class="admin-centre-name">{{ centre_name }}</p></div></div>
+        <div class="admin-topbar-actions"><div class="admin-popover-wrap"><button class="admin-icon-button notification-button" type="button" data-notification-toggle aria-expanded="false" aria-label="Notifications"><img src="{{ url_for('asset_library', asset_path='svg/icons/bell.svg') }}" alt=""><span class="notification-dot" aria-hidden="true"></span></button><div class="admin-popover notification-popover" data-notification-menu hidden><strong>Notifications</strong><p>Procurement updates are recorded for the selected centre.</p></div></div><div class="admin-popover-wrap"><button class="admin-profile-button" type="button" data-profile-toggle aria-expanded="false"><span class="admin-avatar" aria-hidden="true">RA</span><span class="admin-profile-name">Ramesh Admin</span><span class="profile-chevron" aria-hidden="true">⌄</span></button><div class="admin-popover profile-popover" data-profile-menu hidden><a href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt="">My Profile</a><a href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt="">Settings</a><a href="{{ url_for('procurement_center_login') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/logout.svg') }}" alt="">Logout</a></div></div></div>
+      </header>
+
+      <main class="admin-main-content update-main">
+        <section class="admin-intro update-intro">
+          <div><p class="admin-eyebrow">Actual procurement recording</p><h1>Update Procurement</h1><p>Record actual procurement and monitor daily collection progress.</p></div>
+          <div class="update-date-controls"><label for="procurement-date">Selected procurement date</label><div><input id="procurement-date" type="date" value="{{ selected_date }}"><button type="button" data-refresh-procurement><img src="{{ url_for('asset_library', asset_path='svg/icons/clock.svg') }}" alt="">Refresh</button></div></div>
+        </section>
+
+        <section class="update-summary-grid" aria-label="Procurement summary">
+          <article class="admin-stat-card update-stat"><div class="admin-stat-icon olive"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""></div><div class="admin-stat-content"><p>Scheduled Quantity</p><strong data-summary-scheduled>0 <small>Qtl</small></strong><span>Daily schedule requirement</span></div></article>
+          <article class="admin-stat-card update-stat"><div class="admin-stat-icon golden"><img src="{{ url_for('asset_library', asset_path='svg/icons/check.svg') }}" alt=""></div><div class="admin-stat-content"><p>Approved Quantity</p><strong data-summary-approved>0 <small>Qtl</small></strong><span>Approved bookings</span></div></article>
+          <article class="admin-stat-card update-stat"><div class="admin-stat-icon pastel"><img src="{{ url_for('asset_library', asset_path='svg/icons/crop.svg') }}" alt=""></div><div class="admin-stat-content"><p>Actual Quantity Received</p><strong data-summary-actual>0 <small>Qtl</small></strong><span>Cumulative received</span></div></article>
+          <article class="admin-stat-card update-stat"><div class="admin-stat-icon orange"><img src="{{ url_for('asset_library', asset_path='svg/icons/hourglass.svg') }}" alt=""></div><div class="admin-stat-content"><p>Remaining Approved Quantity</p><strong data-summary-remaining>0 <small>Qtl</small></strong><span>Awaiting procurement</span></div></article>
+          <article class="admin-stat-card update-stat progress-stat"><div class="admin-stat-icon purple"><img src="{{ url_for('asset_library', asset_path='svg/icons/info.svg') }}" alt=""></div><div class="admin-stat-content"><p>Procurement Progress</p><strong data-summary-progress>—</strong><span data-summary-progress-caption>No approved quantity</span></div><div class="admin-progress-mini" aria-label="Procurement progress"><span data-summary-progress-bar></span></div></article>
+        </section>
+
+        <section class="admin-panel update-schedules-panel" aria-labelledby="schedule-list-title">
+          <header class="admin-panel-header update-panel-header"><div><p class="admin-panel-eyebrow">Daily schedules</p><h2 id="schedule-list-title">Procurement Schedules</h2></div><span class="update-record-count" data-schedule-count>0 schedules</span></header>
+          <div class="update-filters">
+            <div class="update-search"><label for="schedule-search">Search</label><div><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""><input id="schedule-search" type="search" placeholder="Schedule ID or crop"></div></div>
+            <div><label for="crop-filter">Crop</label><select id="crop-filter"><option value="all">All Crops</option></select></div>
+            <div><label for="status-filter">Status</label><select id="status-filter"><option value="all">All Statuses</option><option value="Not Started">Not Started</option><option value="In Progress">In Progress</option><option value="Completed">Completed</option></select></div>
+            <button type="button" data-reset-filters>Reset Filters</button>
+          </div>
+          <div class="admin-table-wrap update-table-wrap"><table class="admin-table update-table"><thead><tr><th>Schedule ID</th><th>Crop</th><th>Required</th><th>Approved</th><th>Actual Received</th><th>Remaining</th><th>Status</th><th>Progress</th><th>Action</th></tr></thead><tbody data-schedule-table></tbody></table></div>
+          <div class="update-mobile-schedules" data-schedule-mobile></div>
+          <div class="update-empty" data-schedule-empty hidden><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""><h3>No schedules for this date</h3><p>Select another procurement date or publish a schedule for this centre.</p></div>
+        </section>
+
+        <section class="admin-panel update-history-panel" aria-labelledby="history-heading">
+          <header class="admin-panel-header update-panel-header"><div><p class="admin-panel-eyebrow">Latest entries</p><h2 id="history-heading">Procurement History</h2></div><div class="history-search"><label for="history-search">Search history</label><input id="history-search" type="search" placeholder="Schedule ID or crop"></div></header>
+          <div class="admin-table-wrap update-history-table-wrap"><table class="admin-table update-history-table"><thead><tr><th>Date and Time</th><th>Schedule ID</th><th>Crop</th><th>Quantity in Update</th><th>Cumulative Quantity</th><th>Notes</th><th>Updated By</th></tr></thead><tbody data-history-table></tbody></table></div>
+          <div class="update-history-mobile" data-history-mobile></div>
+          <div class="update-empty history-empty" data-history-empty hidden><h3>No procurement updates</h3><p>Saved updates for the selected date will appear here.</p></div>
+          <footer class="update-history-footer"><p data-history-summary>Showing 0 updates</p><div><button type="button" data-history-prev>Previous</button><span data-history-page>Page 1</span><button type="button" data-history-next>Next</button></div></footer>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="update-modal-backdrop" data-update-backdrop hidden></div>
+  <section class="update-modal" data-update-modal role="dialog" aria-modal="true" aria-labelledby="update-modal-title" aria-hidden="true">
+    <header><div><p class="admin-panel-eyebrow">Record actual quantity</p><h2 id="update-modal-title">Update Procurement</h2></div><button type="button" data-close-update aria-label="Close update form">×</button></header>
+    <form class="update-form" data-update-form method="post" action="{{ url_for('procurement_center_procurement_update') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="schedule_id" data-form-schedule-id>
+      <dl class="update-form-facts"><div><dt>Schedule ID</dt><dd data-form-ref>—</dd></div><div><dt>Crop</dt><dd data-form-crop>—</dd></div><div><dt>Procurement date</dt><dd data-form-date>—</dd></div><div><dt>Approved quantity</dt><dd data-form-approved>— Qtl</dd></div><div><dt>Previously received</dt><dd data-form-previous>— Qtl</dd></div><div><dt>Remaining approved</dt><dd data-form-remaining>— Qtl</dd></div></dl>
+      <div class="update-form-grid">
+        <div class="update-field"><label for="received-quantity">Newly Received Quantity <span>*</span></label><div><input id="received-quantity" name="received_quantity" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00"><span>Qtl</span></div><small data-quantity-error role="alert"></small></div>
+        <div class="update-field"><label for="procurement-status">Procurement Status</label><select id="procurement-status" name="procurement_status"><option>Not Started</option><option>In Progress</option><option>Completed</option></select><small data-status-warning></small></div>
+        <div class="update-field update-field-full"><label for="procurement-notes">Procurement Notes <span class="optional">Optional</span></label><textarea id="procurement-notes" name="notes" rows="4" placeholder="Add delivery, quality or collection notes"></textarea></div>
+      </div>
+      <div class="update-exceed-warning" data-exceed-warning hidden></div>
+      <footer><button type="button" class="update-secondary-button" data-close-update>Cancel</button><button type="submit" class="update-primary-button" data-save-update>Save Update</button></footer>
+    </form>
+  </section>
+
+  <div class="update-modal-backdrop" data-confirm-backdrop hidden></div>
+  <section class="update-confirm-modal" data-confirm-modal role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-hidden="true"><header><p class="admin-panel-eyebrow">Confirm procurement update</p><h2 id="confirm-title">Save this update?</h2></header><div data-confirm-summary></div><footer><button type="button" class="update-secondary-button" data-confirm-cancel>Cancel</button><button type="button" class="update-primary-button" data-confirm-save>Confirm &amp; Save</button></footer></section>
+  <div class="update-toast" data-update-toast role="status" aria-live="polite" hidden></div>
+
+  <script id="update-procurement-data" type="application/json">{{ procurement_data_json|safe }}</script>
+</body>
+</html>

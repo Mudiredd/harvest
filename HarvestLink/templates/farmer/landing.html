@@ -1,0 +1,16 @@
+{% extends "farmer/base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block screen %}
+<main class="mobile-screen landing-screen">
+  <div class="landing-leaves" aria-hidden="true">❧</div>
+  <section class="landing-copy">
+    <img class="landing-logo" src="{{ url_for('asset_library', asset_path='svg/branding/harvestlink_leaf_mark.svg') }}" alt="">
+    <h1>HarvestLink</h1>
+    <p>Smart Procurement<br>for Happy Farmers</p>
+    <strong>Plan · Track · Sell</strong>
+  </section>
+  <img class="landing-farmer" src="{{ url_for('asset_library', asset_path='png/illustrations/farmer_back_view.png') }}" alt="Farmer standing in a field">
+  <a class="landing-cta" href="{{ url_for('choose_account') }}">Get Started <span aria-hidden="true">→</span></a>
+  <div class="landing-indicator" aria-hidden="true"><span></span><span></span><span></span></div>
+</main>
+{% endblock %}

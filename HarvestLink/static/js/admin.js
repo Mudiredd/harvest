@@ -1,1 +1,0 @@
-/* Administrator page behavior will be added alongside admin workflows. */

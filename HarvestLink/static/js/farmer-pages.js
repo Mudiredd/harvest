@@ -1,4 +1,26 @@
 document.addEventListener("DOMContentLoaded",()=>{
+  const cropSavedDialog = document.querySelector("[data-crop-saved-dialog]");
+  if (cropSavedDialog instanceof HTMLDialogElement) {
+    cropSavedDialog.showModal();
+    cropSavedDialog.querySelector("[data-close-crop-saved]")?.addEventListener("click", () => {
+      cropSavedDialog.close();
+    });
+    cropSavedDialog.addEventListener("click", (event) => {
+      if (event.target === cropSavedDialog) cropSavedDialog.close();
+    });
+  }
+
+  const rescheduleSentDialog = document.querySelector("[data-reschedule-sent-dialog]");
+  if (rescheduleSentDialog instanceof HTMLDialogElement) {
+    rescheduleSentDialog.showModal();
+    rescheduleSentDialog.querySelector("[data-close-reschedule-sent]")?.addEventListener("click", () => {
+      rescheduleSentDialog.close();
+    });
+    rescheduleSentDialog.addEventListener("click", (event) => {
+      if (event.target === rescheduleSentDialog) rescheduleSentDialog.close();
+    });
+  }
+
   const menuToggle = document.querySelector("[data-menu-toggle]");
   if (menuToggle) {
     menuToggle.addEventListener("click", () => {
@@ -104,10 +126,28 @@ document.addEventListener("DOMContentLoaded",()=>{
   const cropForm = document.querySelector(".crop-screen form");
   if (cropForm) {
     const cropSelect = cropForm.querySelector('[name="crop_name"]');
-    const preferredDate = cropForm.querySelector('[name="preferred_date"]');
+    const preferredDate = cropForm.querySelector('[name="preferred_from_date"]');
+    const cropPreview = cropForm.querySelector("[data-crop-preview]");
+    const cropHero = document.querySelector("[data-crop-hero]");
+    const cropAssetBase = cropPreview?.src.replace(/crop-paddy\.svg(?:\?.*)?$/, "") || "/static/assets/images/crops/";
+    const cropIllustrations = {
+      Paddy: "crop-paddy.svg",
+      Wheat: "crop-wheat.svg",
+      Maize: "crop-maize.svg",
+      Cotton: "crop-cotton.svg",
+    };
+    const updateCropIllustrations = () => {
+      const illustration = cropIllustrations[cropSelect?.value] || "crop-paddy.svg";
+      const src = `${cropAssetBase}${illustration}`;
+      if (cropPreview) cropPreview.src = src;
+      if (cropHero) cropHero.src = src;
+    };
+    cropSelect?.addEventListener("change", updateCropIllustrations);
+    updateCropIllustrations();
     const scheduledCrop = sessionStorage.getItem("harvestlink_schedule_crop");
     const scheduledDate = sessionStorage.getItem("harvestlink_schedule_date");
     if (scheduledCrop && cropSelect) cropSelect.value = scheduledCrop;
+    updateCropIllustrations();
     if (scheduledDate && preferredDate) preferredDate.value = scheduledDate;
     sessionStorage.removeItem("harvestlink_schedule_crop");
     sessionStorage.removeItem("harvestlink_schedule_date");

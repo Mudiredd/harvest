@@ -1,0 +1,50 @@
+{% extends "farmer/base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block screen %}
+<main class="mobile-screen profile-screen">
+  <header class="mobile-topbar profile-topbar">
+    <a class="screen-back light-back" href="{{ url_for('farmer.dashboard') }}" aria-label="Back to dashboard"><span aria-hidden="true">←</span></a>
+    <h1>My Profile</h1>
+  </header>
+  <section class="profile-content" aria-label="Farmer profile">
+    <section class="profile-hero">
+      <img src="{{ url_for('asset_library', asset_path='png/illustrations/farmer_back_view.png') }}" alt="">
+      <div class="profile-identity"><span class="profile-eyebrow">Farmer account</span><h2>{{ farmer.name|default('Farmer', true) }}</h2><p>{{ farmer.phone|default('Mobile number not added', true) }}</p></div>
+      <span class="profile-status"><i aria-hidden="true"></i> Verified</span>
+    </section>
+    {% if profile_error %}<div class="profile-alert profile-alert-error" role="alert">{{ profile_error }}</div>{% endif %}
+    {% if profile_success %}<div class="profile-alert profile-alert-success" role="status">{{ profile_success }}</div>{% endif %}
+    {% for message in get_flashed_messages(category_filter=['success']) %}<div class="profile-alert profile-alert-success" role="status">{{ message }}</div>{% endfor %}
+    <section class="profile-card profile-account-card" aria-label="Account information">
+      <div><span>Farmer ID</span><strong>{{ '%04d'|format(farmer.id|int) if farmer.id is number else 'DEMO' }}</strong></div>
+      <div><span>Member since</span><strong>{{ farmer.created_at|default('—', true) }}</strong></div>
+    </section>
+    <form class="profile-card profile-details-form" action="{{ url_for('farmer.edit_profile') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="profile-card-heading"><span class="profile-card-icon" aria-hidden="true">◎</span><div><h2>Personal details</h2><p>Keep your contact and location information up to date.</p></div></div>
+      <div class="profile-fields">
+        <label>Full name<input name="name" value="{{ farmer.name|default('', true) }}" autocomplete="name" required></label>
+        <label>Mobile number<input name="mobile" value="{{ farmer.phone|default('', true) }}" type="tel" inputmode="numeric" autocomplete="tel" required></label>
+        <label>Village<input name="village" value="{{ farmer.village|default('', true) }}" autocomplete="address-level3" required></label>
+        <label>District<input name="district" value="{{ farmer.district|default('', true) }}" autocomplete="address-level2" required></label>
+      </div>
+      <button class="auth-submit profile-save" type="submit">Save changes</button>
+    </form>
+    <form class="profile-card profile-password-form" action="{{ url_for('farmer.change_password') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="profile-card-heading"><span class="profile-card-icon" aria-hidden="true">⌑</span><div><h2>Security</h2><p>Change your password to keep your account secure.</p></div></div>
+      <div class="profile-fields">
+        <label>Current password<input name="current_password" type="password" autocomplete="current-password" required></label>
+        <label>New password<input name="new_password" type="password" minlength="8" autocomplete="new-password" required></label>
+        <label>Confirm new password<input name="confirm_password" type="password" minlength="8" autocomplete="new-password" required></label>
+      </div>
+      <button class="profile-password-submit" type="submit">Update password</button>
+    </form>
+    <form class="profile-logout-form" action="{{ url_for('farmer.logout') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="profile-logout" type="submit">Log out</button>
+    </form>
+  </section>
+  {% set active_page = "profile" %}{% include "farmer/shared/mobile-bottom-nav.html" %}
+</main>
+{% endblock %}
