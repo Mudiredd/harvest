@@ -7,7 +7,7 @@
 
 **Phase 0 evidence collected; implementation is not ready to start.** The active SQLite database was backed up and the backup passed SQLite integrity verification. The live schema is materially richer than the checked-in `database/schema.sql`, has migration history 001–009 but no migration source files, and contains schema/business-state mismatches. The UI is largely complete, but almost all Procurement Centre operations remain browser previews; the one substantive Admin write endpoint has no Admin authentication or centre authorization and has receipt/status logic that conflicts with V3.
 
-A Git safety checkpoint was **not committed**. The working tree includes broad un-staged UI changes, untracked replacement template/assets, and many tracked deletions (including the previous tests, Admin route/service modules, shared CSS/JS and reference images). Committing this mixed state without an explicit user-approved scope would not be a safe checkpoint.
+A Git safety checkpoint was created as commit `ba1bdb35bfa8e079fbd428b7ca66a6cbea17b6b2` after preserving the reviewed source/UI changes and excluding ignored database, environment, virtual-environment, and editor data. The branch is one commit ahead of `origin/main` and the working tree is clean.
 
 ## Finding classifications
 
@@ -40,7 +40,7 @@ A Git safety checkpoint was **not committed**. The working tree includes broad u
 
 ### Checkpoint result
 
-**No checkpoint commit created; commit ID: N/A.** This is intentional: the working state mixes deletions and replacement UI files with route/config changes, and staging/committing all would canonize unexplained removals and potentially sensitive reference material. No reset, revert, clean, stash, or discard was run. No existing commit was overwritten.
+**Committed successfully:** `ba1bdb35bfa8e079fbd428b7ca66a6cbea17b6b2` (`Phase 0 UI architecture checkpoint`). The commit is on `main`, directly after `62efb73`, and the working tree is clean. Ignored files remain excluded: `.venv/`, `.vscode/`, `instance/`, `.env`, SQLite and bytecode artifacts. No reset, revert, clean, stash, or discard was run. No existing commit was overwritten.
 
 ## 2. SQLite backup
 
@@ -55,10 +55,11 @@ A Git safety checkpoint was **not committed**. The working tree includes broad u
 
 ### Verified backups — Verified
 
-1. `/run/media/vishnu/New Volume/harvest/HarvestLink/instance/harvestlink.pre-phase0-20261218T083551Z.sqlite3.bak` — **348,160 bytes**, opens successfully, `integrity_check=ok`.
-2. Final audit snapshot: `/run/media/vishnu/New Volume/harvest/HarvestLink/instance/harvestlink.pre-phase0-final-20261218T084949731235Z.sqlite3.bak` — **348,160 bytes**, opens successfully, `integrity_check=ok`. It contains the same 26 user-table names and row counts reported below.
+1. `/run/media/vishnu/New Volume/harvest/HarvestLink/instance/harvestlink.phase0-20261218T143756700130.sqlite3.bak` — **348,160 bytes**, opens successfully, `integrity_check=ok`, `foreign_key_check=[]`.
+2. `/run/media/vishnu/New Volume/harvest/HarvestLink/instance/harvestlink.pre-phase0-20261218T083551Z.sqlite3.bak` — **348,160 bytes**, opens successfully, `integrity_check=ok`.
+3. Final audit snapshot: `/run/media/vishnu/New Volume/harvest/HarvestLink/instance/harvestlink.pre-phase0-final-20261218T084949731235Z.sqlite3.bak` — **348,160 bytes**, opens successfully, `integrity_check=ok`. It contains the same 26 user-table names and row counts reported below.
 
-Both were created with unique timestamped names using SQLite's online backup API, without overwriting existing backups. No original DB modification was made. Existing historical `.bak` files were left untouched.
+All were created with unique timestamped names using SQLite's online copy/backup API, without overwriting existing backups. No original DB modification was made. Existing historical `.bak` files were left untouched.
 
 ## 3. Project structure and separation
 
