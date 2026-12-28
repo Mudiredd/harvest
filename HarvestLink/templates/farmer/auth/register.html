@@ -8,17 +8,25 @@
     <h1>Create Account</h1>
     <p class="auth-subtitle">Join HarvestLink today</p>
     {% if register_error %}<p class="notice" role="alert">{{ register_error }}</p>{% endif %}
-    <form class="auth-form register-fields" method="post" action="{{ url_for('farmer.register') }}">
+    <form class="auth-form register-fields" method="post" action="{{ url_for('farmer.register_submit') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <label class="auth-input" for="register-name"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""><input id="register-name" name="name" autocomplete="name" value="{{ form.name if form else '' }}" placeholder="Full Name" required></label>
       <label class="auth-input" for="register-mobile"><img src="{{ url_for('asset_library', asset_path='svg/icons/phone.svg') }}" alt=""><input id="register-mobile" name="mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" pattern="[0-9]{10}" value="{{ form.mobile if form else '' }}" placeholder="Mobile Number" required></label>
       <label class="auth-input" for="register-village"><img src="{{ url_for('asset_library', asset_path='svg/icons/location.svg') }}" alt=""><input id="register-village" name="village" autocomplete="address-level3" value="{{ form.village if form else '' }}" placeholder="Village" required></label>
       <label class="auth-input" for="register-district"><img src="{{ url_for('asset_library', asset_path='svg/icons/location.svg') }}" alt=""><input id="register-district" name="district" autocomplete="address-level2" value="{{ form.district if form else '' }}" placeholder="District" required></label>
-      <label class="auth-input" for="register-password"><img src="{{ url_for('asset_library', asset_path='svg/icons/lock.svg') }}" alt=""><input id="register-password" name="password" type="password" autocomplete="new-password" placeholder="Password" required><button class="password-visibility" type="button" data-password-target="register-password" aria-label="Show password">◉</button></label>
-      <button class="auth-submit" type="submit">Register</button>
+      <label class="auth-input auth-input-password" for="register-password"><img src="{{ url_for('asset_library', asset_path='svg/icons/lock.svg') }}" alt=""><input id="register-password" name="password" type="password" autocomplete="new-password" placeholder="Password" minlength="8" required><button class="password-visibility" type="button" data-password-target="register-password" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></label>
+      <button class="auth-submit" type="submit" data-register-submit>Register</button>
     </form>
     <p class="auth-switch">Already have an account? <a href="{{ url_for('farmer.login') }}">Login</a></p>
   </section>
   <div class="auth-landscape" aria-hidden="true"></div>
 </main>
+<dialog class="auth-loading-dialog" data-registration-loading aria-labelledby="registration-loading-title" aria-describedby="registration-loading-copy">
+  <div class="auth-loading-content">
+    <span class="auth-loading-spinner" aria-hidden="true"></span>
+    <p class="auth-loading-eyebrow">HarvestLink</p>
+    <h2 id="registration-loading-title">Creating your account</h2>
+    <p id="registration-loading-copy">Please wait while we securely set up your Farmer profile.</p>
+  </div>
+</dialog>
 {% endblock %}

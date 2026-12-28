@@ -1,38 +1,44 @@
 (() => {
-  const stateKey = "harvestlink-admin-procurement-preview-v1";
-  const notificationKey = "harvestlink-admin-farmer-notifications-preview-v1";
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => [...document.querySelectorAll(selector)];
   const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   const dateLabel = (value) => new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "long", year: "numeric" }).format(new Date(`${value}T00:00:00`));
   const qty = (value) => `${Number(value || 0).toLocaleString("en-IN")} Q`;
 
-  function loadState() {
-    try {
-      const state = JSON.parse(localStorage.getItem(stateKey) || "null");
-      return { tokens: Array.isArray(state?.tokens) ? state.tokens : [], notifications: Array.isArray(state?.notifications) ? state.notifications : [] };
-    } catch (_error) {
-      return { tokens: [], notifications: [] };
-    }
-  }
-  const state = loadState();
-  const tokens = state.tokens;
+  let tokens = [];
   let visibleTokens = [...tokens];
   let currentPage = 1;
   let pageSize = 10;
   let activeTokenId = null;
+  function statusLabel(status) { return ({ upcoming: "Upcoming", verified: "Verified", used: "Used", cancelled: "Cancelled" })[status] || status; }
+  function notificationLabel(status) { return status === "created" ? "In-App Recorded" : "Not Recorded"; }
 
-  function saveState() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(stateKey) || "{}");
-      localStorage.setItem(stateKey, JSON.stringify({ ...saved, tokens, notifications: state.notifications }));
-    } catch (_error) {
-      localStorage.setItem(stateKey, JSON.stringify({ tokens, notifications: state.notifications }));
-    }
-    localStorage.setItem(notificationKey, JSON.stringify(state.notifications));
+  async function loadTokens() {
+    const records = await window.HarvestAdminCache.load("tokens", () => window.HarvestAdminCache.requestJSON("/procurement-center/api/tokens"), {
+      ttl: 20_000,
+      onRefresh: (freshRecords) => applyTokenRecords(freshRecords),
+    });
+    applyTokenRecords(records);
   }
-  function statusLabel(status) { return status === "upcoming" ? "Upcoming" : status === "used" ? "Used" : "Cancelled"; }
-  function notificationLabel(status) { return status === "created" ? "Notification Created" : status === "pending" ? "Notification Pending" : "Notification Failed"; }
+
+  function applyTokenRecords(records) {
+    tokens = records.map((row) => ({
+      tokenId: row.token_number,
+      farmerName: row.farmer_name,
+      farmerId: `FL-${String(row.farmer_id).padStart(3, "0")}`,
+      bookingId: row.booking_ref,
+      crop: row.crop_name,
+      variety: row.crop_variety || "",
+      approvedQuantity: Number(row.approved_quantity_kg || 0) / (String(row.quantity_unit || "Quintal").toLowerCase().startsWith("quintal") ? 100 : 1),
+      procurementDate: row.procurement_date,
+      status: ({ Active: "upcoming", Verified: "verified", Used: "used", Cancelled: "cancelled" })[row.token_status] || String(row.token_status || "active").toLowerCase(),
+      notificationStatus: row.notification_created ? "created" : "not-recorded",
+      generatedAt: row.created_at,
+      centreName: row.centre_name,
+      centreAddress: row.centre_address || "Address not available"
+    }));
+    applyFilters();
+  }
 
   const search = $("#token-search");
   const cropFilter = $("#token-crop-filter");
@@ -43,7 +49,7 @@
   const emptyState = $("[data-token-empty]");
 
   function rowActions(token) {
-    return `<div class="token-row-actions"><button type="button" class="token-action view" data-view-token="${escapeHTML(token.tokenId)}">View</button><button type="button" class="token-action" data-print-token-id="${escapeHTML(token.tokenId)}">Print</button><button type="button" class="token-action" data-download-token-id="${escapeHTML(token.tokenId)}">Download</button>${token.status === "upcoming" ? `<button type="button" class="token-action" data-mark-token-used="${escapeHTML(token.tokenId)}">Mark Used</button><button type="button" class="token-action cancel" data-cancel-token="${escapeHTML(token.tokenId)}">Cancel</button>` : ""}</div>`;
+    return `<div class="token-row-actions"><button type="button" class="token-action view" data-view-token="${escapeHTML(token.tokenId)}">View</button><button type="button" class="token-action" data-print-token-id="${escapeHTML(token.tokenId)}">Print</button><button type="button" class="token-action" data-download-token-id="${escapeHTML(token.tokenId)}">Download</button></div>`;
   }
   function renderCounts() {
     $("[data-total-tokens]").textContent = tokens.length;
@@ -59,7 +65,7 @@
     tableBody.innerHTML = pageTokens.map((token) => `<tr>
       <td><span class="token-id-text">${escapeHTML(token.tokenId)}</span></td><td><span class="token-farmer-name">${escapeHTML(token.farmerName)}</span></td><td>${escapeHTML(token.farmerId)}</td><td>${escapeHTML(token.bookingId)}</td><td>${escapeHTML(token.crop)}</td><td>${qty(token.approvedQuantity)}</td><td>${dateLabel(token.procurementDate)}</td><td><span class="token-status ${token.status}">${statusLabel(token.status)}</span></td><td><span class="token-notification-status ${escapeHTML(token.notificationStatus)}">${notificationLabel(token.notificationStatus)}</span></td><td>${rowActions(token)}</td>
     </tr>`).join("");
-    mobileList.innerHTML = pageTokens.map((token) => `<article class="token-mobile-card"><div class="token-mobile-card-head"><strong>${escapeHTML(token.tokenId)}</strong><span class="token-status ${token.status}">${statusLabel(token.status)}</span></div><dl><div><dt>Farmer</dt><dd>${escapeHTML(token.farmerName)}</dd></div><div><dt>Farmer ID</dt><dd>${escapeHTML(token.farmerId)}</dd></div><div><dt>Booking ID</dt><dd>${escapeHTML(token.bookingId)}</dd></div><div><dt>Crop</dt><dd>${escapeHTML(token.crop)}${token.variety ? ` · ${escapeHTML(token.variety)}` : ""}</dd></div><div><dt>Approved Quantity</dt><dd>${qty(token.approvedQuantity)}</dd></div><div><dt>Procurement Date</dt><dd>${dateLabel(token.procurementDate)}</dd></div><div><dt>Notification</dt><dd><span class="token-notification-status ${escapeHTML(token.notificationStatus)}">${notificationLabel(token.notificationStatus)}</span></dd></div></dl><div class="token-mobile-actions"><button class="token-action view" type="button" data-view-token="${escapeHTML(token.tokenId)}">View</button><button class="token-action" type="button" data-print-token-id="${escapeHTML(token.tokenId)}">Print</button><button class="token-action" type="button" data-download-token-id="${escapeHTML(token.tokenId)}">Download</button>${token.status === "upcoming" ? `<button class="token-action" type="button" data-mark-token-used="${escapeHTML(token.tokenId)}">Mark Used</button><button class="token-action cancel" type="button" data-cancel-token="${escapeHTML(token.tokenId)}">Cancel</button>` : ""}</div></article>`).join("");
+    mobileList.innerHTML = pageTokens.map((token) => `<article class="token-mobile-card"><div class="token-mobile-card-head"><strong>${escapeHTML(token.tokenId)}</strong><span class="token-status ${token.status}">${statusLabel(token.status)}</span></div><dl><div><dt>Farmer</dt><dd>${escapeHTML(token.farmerName)}</dd></div><div><dt>Farmer ID</dt><dd>${escapeHTML(token.farmerId)}</dd></div><div><dt>Booking ID</dt><dd>${escapeHTML(token.bookingId)}</dd></div><div><dt>Crop</dt><dd>${escapeHTML(token.crop)}${token.variety ? ` · ${escapeHTML(token.variety)}` : ""}</dd></div><div><dt>Approved Quantity</dt><dd>${qty(token.approvedQuantity)}</dd></div><div><dt>Procurement Date</dt><dd>${dateLabel(token.procurementDate)}</dd></div><div><dt>Notification</dt><dd><span class="token-notification-status ${escapeHTML(token.notificationStatus)}">${notificationLabel(token.notificationStatus)}</span></dd></div></dl><div class="token-mobile-actions"><button class="token-action view" type="button" data-view-token="${escapeHTML(token.tokenId)}">View</button><button class="token-action" type="button" data-print-token-id="${escapeHTML(token.tokenId)}">Print</button><button class="token-action" type="button" data-download-token-id="${escapeHTML(token.tokenId)}">Download</button></div></article>`).join("");
     const none = visibleTokens.length === 0;
     emptyState.hidden = !none;
     $(".token-table-wrap").style.display = none ? "none" : "";
@@ -89,10 +95,6 @@
 
   const previewModal = $("[data-token-preview-modal]");
   const previewBackdrop = $("[data-token-preview-backdrop]");
-  const cancelModal = $("[data-cancel-token-modal]");
-  const cancelBackdrop = $("[data-cancel-token-backdrop]");
-  const usedModal = $("[data-used-token-modal]");
-  const usedBackdrop = $("[data-used-token-backdrop]");
   function openLayer(layer, backdrop) { backdrop.hidden = false; layer.classList.add("open"); layer.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden"; }
   function closeLayer(layer, backdrop) { layer.classList.remove("open"); layer.setAttribute("aria-hidden", "true"); backdrop.hidden = true; document.body.style.overflow = ""; }
   function findToken(id) { return tokens.find((token) => token.tokenId === id); }
@@ -168,69 +170,21 @@
     }, "image/png");
   }
 
-  function openCancellation(token) {
-    if (!token || token.status !== "upcoming") return;
-    activeTokenId = token.tokenId;
-    $("[data-cancel-token-summary]").textContent = `${token.tokenId} · ${token.farmerName} · ${qty(token.approvedQuantity)} · ${dateLabel(token.procurementDate)}`;
-    $("#token-cancel-reason").value = "";
-    $("[data-cancel-token-error]").textContent = "";
-    openLayer(cancelModal, cancelBackdrop);
-    $("#token-cancel-reason").focus();
-  }
-  function openMarkUsed(token) {
-    if (!token || token.status !== "upcoming") return;
-    activeTokenId = token.tokenId;
-    $("[data-used-token-summary]").textContent = `${token.tokenId} · ${token.farmerName} · ${qty(token.approvedQuantity)} · ${dateLabel(token.procurementDate)}`;
-    openLayer(usedModal, usedBackdrop);
-  }
-  $$('[data-close-used-token]').forEach((button) => button.addEventListener("click", () => closeLayer(usedModal, usedBackdrop)));
-  usedBackdrop.addEventListener("click", () => closeLayer(usedModal, usedBackdrop));
-  $("[data-confirm-used-token]").addEventListener("click", () => {
-    const token = findToken(activeTokenId);
-    if (!token || token.status !== "upcoming") return;
-    token.status = "used";
-    saveState();
-    closeLayer(usedModal, usedBackdrop);
-    applyFilters();
-    showToast(`${token.tokenId} marked as used. Actual received quantity remains separate.`);
-  });
-  $$('[data-close-cancel-token]').forEach((button) => button.addEventListener("click", () => closeLayer(cancelModal, cancelBackdrop)));
-  cancelBackdrop.addEventListener("click", () => closeLayer(cancelModal, cancelBackdrop));
-  $("[data-confirm-cancel-token]").addEventListener("click", () => {
-    const token = findToken(activeTokenId);
-    const reason = $("#token-cancel-reason").value.trim();
-    if (!token || token.status !== "upcoming") { $("[data-cancel-token-error]").textContent = "This token is no longer available for cancellation."; return; }
-    if (!reason) { $("[data-cancel-token-error]").textContent = "Enter a cancellation reason."; return; }
-    token.status = "cancelled";
-    token.cancellationReason = reason;
-    saveState();
-    closeLayer(cancelModal, cancelBackdrop);
-    applyFilters();
-    showToast(`${token.tokenId} cancelled. The notification remains recorded; no external message was sent.`);
-  });
-
   document.addEventListener("click", (event) => {
     const view = event.target.closest("[data-view-token]");
     const print = event.target.closest("[data-print-token-id]");
     const download = event.target.closest("[data-download-token-id]");
-    const cancel = event.target.closest("[data-cancel-token]");
-    const markUsed = event.target.closest("[data-mark-token-used]");
     if (view) openPreview(findToken(view.dataset.viewToken));
     if (print) printToken(findToken(print.dataset.printTokenId));
     if (download) downloadToken(findToken(download.dataset.downloadTokenId));
-    if (cancel) openCancellation(findToken(cancel.dataset.cancelToken));
-    if (markUsed) openMarkUsed(findToken(markUsed.dataset.markTokenUsed));
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") { closePreview(); closeLayer(cancelModal, cancelBackdrop); closeLayer(usedModal, usedBackdrop); }
+    if (event.key === "Escape") closePreview();
   });
-  window.addEventListener("storage", (event) => {
-    if (event.key !== stateKey) return;
-    const updated = loadState();
-    tokens.splice(0, tokens.length, ...updated.tokens);
-    state.notifications = updated.notifications;
-    applyFilters();
+  loadTokens().catch((error) => window.HarvestAdminCache.reportError(error, loadTokens));
+  window.addEventListener("harvestlink:admin-cache-invalidated", (event) => {
+    if (event.detail?.keys?.some((key) => key === "tokens" || key === "tokens*")) {
+      loadTokens().catch((error) => window.HarvestAdminCache.reportError(error, loadTokens));
+    }
   });
-
-  applyFilters();
 })();

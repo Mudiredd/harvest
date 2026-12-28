@@ -50,7 +50,7 @@
       </div>
     </article>
 
-    <form class="booking-slot-card booking-quantity-card" method="post" action="{{ url_for('farmer.request_schedule_booking', schedule_id=schedule.id) }}">
+    <form class="booking-slot-card booking-quantity-card" method="post" action="{{ url_for('farmer.request_schedule_booking', schedule_id=schedule.id, submission_id=submission.id) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <header>
         <span>Enter booking quantity</span>

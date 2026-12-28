@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="csrf-token" content="{{ csrf_token }}">
   <title>Manage Farmers | HarvestLink Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,30 +12,32 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-layout.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-components.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-global-loading.css') }}">
+  <script src="{{ url_for('static', filename='procurement_center/js/admin-cache.js') }}" defer></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-manage-farmers.css') }}">
   <script src="{{ url_for('static', filename='procurement_center/js/admin-dashboard.js') }}" defer></script>
   <script src="{{ url_for('static', filename='procurement_center/js/admin-manage-farmers.js') }}" defer></script>
 </head>
-<body class="admin-dashboard-body">
+<body class="admin-dashboard-body" data-admin-scope="{{ admin_cache_scope }}">
   <div class="admin-shell">
     <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin navigation">
       <div class="admin-sidebar-head">
-        <a class="admin-brand" href="{{ url_for('procurement_center_dashboard') }}" aria-label="HarvestLink Dashboard">
+        <a class="admin-brand" href="{{ url_for('admin.dashboard') }}" aria-label="HarvestLink Dashboard">
           <img src="{{ url_for('asset_library', asset_path='svg/branding/harvestlink_wordmark.svg') }}" alt="HarvestLink">
         </a>
         <button class="admin-icon-button admin-sidebar-close" type="button" data-close-drawer aria-label="Close navigation">×</button>
       </div>
       <nav class="admin-sidebar-nav">
-        <a class="admin-nav-item" href="{{ url_for('procurement_center_dashboard') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/home.svg') }}" alt=""><span>Dashboard</span></a>
+        <a class="admin-nav-item" href="{{ url_for('admin.dashboard') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/home.svg') }}" alt=""><span>Dashboard</span></a>
         <a class="admin-nav-item active" href="{{ url_for('procurement_center_manage_farmers') }}" aria-current="page"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""><span>Manage Farmers</span></a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_schedules') }}" aria-label="Create Procurement Schedules"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""><span>Create Procurement Schedules</span></a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_bookings') }}" aria-label="Manage Booking Requests"><img src="{{ url_for('asset_library', asset_path='svg/icons/check.svg') }}" alt=""><span>Manage Booking Requests</span></a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_tokens') }}" aria-label="Generate Digital Tokens"><img src="{{ url_for('asset_library', asset_path='svg/icons/qr.svg') }}" alt=""><span>Generate Digital Tokens</span></a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_queue') }}" aria-label="Manage Queue"><img src="{{ url_for('asset_library', asset_path='svg/icons/hourglass.svg') }}" alt=""><span>Manage Queue</span></a>
-        <span class="admin-nav-item planned" aria-disabled="true"><img src="{{ url_for('asset_library', asset_path='svg/icons/crop.svg') }}" alt=""><span>Update Procurement</span></span>
+        <a class="admin-nav-item" href="{{ url_for('admin.procurement_update_page') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/crop.svg') }}" alt=""><span>Update Procurement</span></a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_rescheduling') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar_clock.svg') }}" alt=""><span>Manage Rescheduling</span></a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_reports') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/info.svg') }}" alt=""><span>Generate Reports</span></a>
-        <a class="admin-nav-item" href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt=""><span>Profile &amp; Settings</span></a>
+        <a class="admin-nav-item" href="{{ url_for('admin.profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt=""><span>Profile &amp; Settings</span></a>
       </nav>
     </aside>
     <button class="admin-drawer-backdrop" type="button" data-close-drawer aria-label="Close navigation"></button>
@@ -43,7 +46,7 @@
       <header class="admin-topbar">
         <div class="admin-topbar-left">
           <button class="admin-icon-button admin-menu-button" type="button" data-open-drawer aria-controls="admin-sidebar" aria-expanded="false" aria-label="Open navigation"><span></span><span></span><span></span></button>
-          <div><p class="admin-page-title">Manage Farmers</p><p class="admin-centre-name">Greenfield Procurement Centre</p></div>
+          <div><p class="admin-page-title">Manage Farmers</p><p class="admin-centre-name">{{ admin.centre_name }}</p></div>
         </div>
         <div class="admin-topbar-actions">
           <div class="admin-popover-wrap">
@@ -51,42 +54,45 @@
             <div class="admin-popover notification-popover" data-notification-menu hidden><strong>Notifications</strong><p>Preview: 3 booking requests are awaiting review.</p><span aria-disabled="true">Booking review page planned</span></div>
           </div>
           <div class="admin-popover-wrap">
-            <button class="admin-profile-button" type="button" data-profile-toggle aria-expanded="false"><span class="admin-avatar" aria-hidden="true">RA</span><span class="admin-profile-name">Ramesh Admin</span><span class="profile-chevron" aria-hidden="true">⌄</span></button>
-            <div class="admin-popover profile-popover" data-profile-menu hidden><a href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt="">My Profile</a><a href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt="">Settings</a><a href="{{ url_for('procurement_center_login') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/logout.svg') }}" alt="">Logout</a></div>
+            <button class="admin-profile-button" type="button" data-profile-toggle aria-expanded="false"><span class="admin-avatar" aria-hidden="true">{{ admin.name.split()|map('first')|join|upper }}</span><span class="admin-profile-name">{{ admin.name }}</span><span class="profile-chevron" aria-hidden="true">⌄</span></button>
+            <div class="admin-popover profile-popover" data-profile-menu hidden><a href="{{ url_for('admin.profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt="">My Profile</a><a href="{{ url_for('admin.profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt="">Settings</a><form method="post" action="{{ url_for('admin.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit"><img src="{{ url_for('asset_library', asset_path='svg/icons/logout.svg') }}" alt="">Logout</button></form></div>
           </div>
         </div>
       </header>
 
       <main class="admin-main-content">
         <section class="admin-intro farmer-intro" aria-labelledby="farmers-heading">
-          <div><p class="admin-eyebrow">Farmer directory</p><h1 id="farmers-heading">Manage Farmers</h1><p>View, search and manage farmers registered with your procurement centre.</p></div>
+          <div><p class="admin-eyebrow">Procurement participants</p><h1 id="farmers-heading">Manage Farmers</h1><p>Farmers who have submitted booking requests or participated in procurement at your centre.</p></div>
         </section>
 
         <section class="farmer-summary-grid" aria-label="Farmer account summary">
-          <article class="admin-stat-card farmer-stat"><div class="admin-stat-icon olive"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""></div><div class="admin-stat-content"><p>Total Farmers</p><strong data-total-farmers>45</strong><span>Registered accounts</span></div></article>
-          <article class="admin-stat-card farmer-stat"><div class="admin-stat-icon pastel"><img src="{{ url_for('asset_library', asset_path='svg/icons/check.svg') }}" alt=""></div><div class="admin-stat-content"><p>Active Farmers</p><strong data-active-farmers>38</strong><span>Available for procurement</span></div></article>
-          <article class="admin-stat-card farmer-stat"><div class="admin-stat-icon soft-pink"><img src="{{ url_for('asset_library', asset_path='svg/icons/lock.svg') }}" alt=""></div><div class="admin-stat-content"><p>Inactive Farmers</p><strong data-inactive-farmers>7</strong><span>Account access inactive</span></div></article>
+          <article class="admin-stat-card farmer-stat"><div class="admin-stat-icon olive"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""></div><div class="admin-stat-content"><p>Participating Farmers</p><strong data-total-farmers>0</strong><span>Unique farmers at this centre</span></div></article>
+          <article class="admin-stat-card farmer-stat"><div class="admin-stat-icon pastel"><img src="{{ url_for('asset_library', asset_path='svg/icons/check.svg') }}" alt=""></div><div class="admin-stat-content"><p>All Procurement Bookings</p><strong data-total-bookings>0</strong><span>Centre booking history</span></div></article>
+          <article class="admin-stat-card farmer-stat"><div class="admin-stat-icon soft-pink"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""></div><div class="admin-stat-content"><p>Pending Bookings</p><strong data-pending-bookings>0</strong><span>Awaiting a decision</span></div></article>
+          <article class="admin-stat-card farmer-stat"><div class="admin-stat-icon pastel"><img src="{{ url_for('asset_library', asset_path='svg/icons/check.svg') }}" alt=""></div><div class="admin-stat-content"><p>Approved Bookings</p><strong data-approved-bookings>0</strong><span>Approved procurement</span></div></article>
+          <article class="admin-stat-card farmer-stat"><div class="admin-stat-icon soft-pink"><img src="{{ url_for('asset_library', asset_path='svg/icons/info.svg') }}" alt=""></div><div class="admin-stat-content"><p>Rejected Bookings</p><strong data-rejected-bookings>0</strong><span>Preserved in history</span></div></article>
+          <article class="admin-stat-card farmer-stat"><div class="admin-stat-icon olive"><img src="{{ url_for('asset_library', asset_path='svg/icons/crop.svg') }}" alt=""></div><div class="admin-stat-content"><p>Completed Bookings</p><strong data-completed-bookings>0</strong><span>Completed procurements</span></div></article>
         </section>
 
         <section class="farmer-filter-panel" aria-label="Search and filter farmers">
-          <div class="farmer-search-wrap"><label for="farmer-search">Search farmers</label><div class="farmer-search-input"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt="" aria-hidden="true"><input id="farmer-search" type="search" placeholder="Search by name, phone number, Farmer ID or village..."></div></div>
-          <div class="farmer-filter-field"><label for="status-filter">Account Status</label><select id="status-filter"><option value="all">All Farmers</option><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+          <div class="farmer-search-wrap"><label for="farmer-search">Search farmers</label><div class="farmer-search-input"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt="" aria-hidden="true"><input id="farmer-search" type="search" placeholder="Search by name, mobile, village or district..."></div></div>
+          <div class="farmer-filter-field"><label for="status-filter">Latest Booking Status</label><select id="status-filter"><option value="all">All statuses</option><option value="Pending">Pending</option><option value="Approved">Approved</option><option value="Rejected">Rejected</option><option value="Completed">Completed</option></select></div>
           <div class="farmer-filter-field"><label for="village-filter">Village</label><select id="village-filter"><option value="all">All Villages</option></select></div>
-          <div class="farmer-filter-field"><label for="date-filter">Registered Date</label><input id="date-filter" type="date"></div>
-          <div class="farmer-filter-field"><label for="sort-filter">Sort by</label><select id="sort-filter"><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option><option value="recent">Recently Registered</option><option value="oldest">Oldest Registered</option></select></div>
+          <div class="farmer-filter-field"><label for="date-filter">Latest Procurement Date</label><input id="date-filter" type="date"></div>
+          <div class="farmer-filter-field"><label for="sort-filter">Sort by</label><select id="sort-filter"><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option><option value="recent">Latest procurement</option><option value="oldest">Oldest procurement</option></select></div>
           <button class="farmer-reset-button" type="button" data-reset-filters>Reset Filters</button>
         </section>
 
         <section class="admin-panel farmer-table-panel" aria-labelledby="farmer-list-heading">
-          <header class="admin-panel-header"><div><p class="admin-panel-eyebrow">Registered accounts</p><h2 id="farmer-list-heading">Farmer Records</h2></div><span class="farmer-preview-label">Fictional preview data</span></header>
+          <header class="admin-panel-header"><div><p class="admin-panel-eyebrow">Centre booking history</p><h2 id="farmer-list-heading">Participating Farmers</h2></div></header>
           <div class="admin-table-wrap farmer-table-wrap">
-            <table class="admin-table farmer-table"><thead><tr><th>Farmer ID</th><th>Farmer Name</th><th>Phone Number</th><th>Village</th><th>Registered Date</th><th>Status</th><th>Actions</th></tr></thead><tbody data-farmer-table></tbody></table>
+            <table class="admin-table farmer-table"><thead><tr><th>Farmer ID</th><th>Farmer Name</th><th>Mobile Number</th><th>Village</th><th>District</th><th>Procurement Bookings</th><th>Latest Procurement Date</th><th>Latest Booking Status</th><th>Actions</th></tr></thead><tbody data-farmer-table></tbody></table>
           </div>
           <div class="farmer-mobile-list" data-farmer-mobile-list></div>
-          <div class="farmer-empty-state" data-farmer-empty hidden><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""><h3>No farmers found</h3><p>Try changing the search or filter criteria.</p></div>
+          <div class="farmer-empty-state" data-farmer-empty hidden><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""><h3>No participating farmers found</h3><p>Farmers will appear here after submitting a procurement booking request at this centre.</p></div>
           <footer class="farmer-pagination">
-            <p data-pagination-summary>Showing 1–10 of 45 farmers</p>
-            <div class="farmer-pagination-controls"><label for="records-per-page">Rows</label><select id="records-per-page"><option value="10">10</option><option value="20">20</option><option value="45">45</option></select><button type="button" data-page-prev>Previous</button><div data-page-numbers></div><button type="button" data-page-next>Next</button></div>
+            <p data-pagination-summary>Loading participating farmers…</p>
+            <div class="farmer-pagination-controls"><label for="records-per-page">Rows</label><select id="records-per-page"><option value="10">10</option><option value="20">20</option><option value="50">50</option></select><button type="button" data-page-prev>Previous</button><div data-page-numbers></div><button type="button" data-page-next>Next</button></div>
           </footer>
         </section>
       </main>
@@ -99,21 +105,5 @@
     <div class="farmer-details-content" data-details-content></div>
   </aside>
 
-  <div class="farmer-edit-backdrop" data-edit-backdrop hidden></div>
-  <section class="farmer-edit-modal" data-edit-modal role="dialog" aria-modal="true" aria-labelledby="edit-title" aria-hidden="true">
-    <header><div><p class="admin-panel-eyebrow">Update preview record</p><h2 id="edit-title">Edit Farmer Details</h2></div><button type="button" data-close-edit aria-label="Close edit form">×</button></header>
-    <form data-edit-form novalidate>
-      <input type="hidden" name="farmerId">
-      <div class="farmer-edit-grid">
-        <div class="farmer-form-field"><label for="edit-name">Farmer Name <span>*</span></label><input id="edit-name" name="name" required><small class="farmer-field-error" data-error-for="name"></small></div>
-        <div class="farmer-form-field"><label for="edit-phone">Phone Number <span>*</span></label><input id="edit-phone" name="phone" type="tel" inputmode="numeric" required><small class="farmer-field-error" data-error-for="phone"></small></div>
-        <div class="farmer-form-field"><label for="edit-email">Email Address</label><input id="edit-email" name="email" type="email"><small class="farmer-field-error" data-error-for="email"></small></div>
-        <div class="farmer-form-field"><label for="edit-village">Village <span>*</span></label><input id="edit-village" name="village" required><small class="farmer-field-error" data-error-for="village"></small></div>
-        <div class="farmer-form-field full"><label for="edit-address">Full Address <span>*</span></label><textarea id="edit-address" name="address" rows="3" required></textarea><small class="farmer-field-error" data-error-for="address"></small></div>
-      </div>
-      <p class="farmer-success-message" data-edit-success hidden>Farmer details updated in the frontend preview.</p>
-      <footer><button class="farmer-secondary-button" type="button" data-close-edit>Cancel</button><button class="farmer-primary-button" type="submit">Save Changes</button></footer>
-    </form>
-  </section>
 </body>
 </html>

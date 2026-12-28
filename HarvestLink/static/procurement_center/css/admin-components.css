@@ -114,6 +114,29 @@
   box-shadow: 0 8px 18px rgb(128 151 45 / 18%);
 }
 .admin-auth-submit:hover { background: var(--pc-dark-olive); }
+.admin-auth-submit:disabled { cursor: wait; opacity: .8; }
+
+.admin-auth-loading-dialog {
+  width: min(360px, calc(100% - 36px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid rgb(255 255 255 / 84%);
+  border-radius: var(--pc-radius-lg, 22px);
+  color: var(--pc-dark-purple);
+  background: var(--pc-white);
+  box-shadow: 0 24px 72px rgb(34 42 21 / 24%);
+}
+.admin-auth-loading-dialog::backdrop { background: rgb(37 45 26 / 46%); backdrop-filter: blur(4px); }
+.admin-auth-loading-dialog[open] { animation: admin-auth-dialog-in 180ms ease-out both; }
+.admin-auth-loading-content { display: grid; justify-items: center; padding: clamp(24px, 7vw, 34px) 24px; text-align: center; }
+.admin-auth-loading-spinner { width: 42px; height: 42px; margin-bottom: 16px; border: 4px solid #e8eddc; border-top-color: var(--pc-olive); border-radius: 50%; animation: admin-auth-spin 750ms linear infinite; }
+.admin-auth-loading-brand { margin: 0 0 5px; color: var(--pc-dark-olive); font-size: .68rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.admin-auth-loading-content h2 { margin: 0 0 8px; font: 700 clamp(1.1rem, 5vw, 1.3rem)/1.3 var(--pc-font-heading); }
+.admin-auth-loading-content>p:last-child { margin: 0; color: var(--pc-text-muted); font-size: .9rem; line-height: 1.5; }
+@keyframes admin-auth-spin { to { transform: rotate(360deg); } }
+@keyframes admin-auth-dialog-in { from { opacity: 0; transform: translateY(7px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .admin-auth-loading-dialog[open] { animation: none; } .admin-auth-loading-spinner { animation-duration: 1.5s; } }
 
 .admin-auth-preview-note,
 .admin-auth-error {

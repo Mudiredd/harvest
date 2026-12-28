@@ -1,20 +1,39 @@
 {% extends "farmer/base.html" %}
-{% block title %}Your Digital Token{% endblock %}
+{% block title %}Digital Procurement Pass{% endblock %}
 {% block screen %}
-<main class="mobile-screen digital-token-screen">
+<main class="mobile-screen farmer-token-pass-screen">
   <header class="mobile-topbar token-topbar">
-    <a class="screen-back light-back" href="{{ url_for('farmer.my_tokens') }}" aria-label="Back to digital tokens"><span aria-hidden="true">←</span></a>
-    <h1>Your Digital Token</h1>
+    <a class="screen-back light-back" href="{{ url_for('farmer.my_tokens') }}" aria-label="Back to Digital Tokens"><span aria-hidden="true">←</span></a>
+    <h1>Digital Procurement Pass</h1>
   </header>
-  <section class="digital-token-card">
-    <div class="token-brand-mark"><img src="{{ url_for('asset_library', asset_path='svg/branding/harvestlink_leaf_mark.svg') }}" alt=""><h2>HarvestLink</h2></div>
-    <div class="digital-token-info">
-      <h3>Token Number</h3>
-      <p class="digital-token-number">{{ booking.token_number }}</p>
-      <div class="token-date-time"><div><span>Date</span><strong>{{ booking.procurement_date }}</strong></div><div><span>Queue</span><strong>{{ booking.queue_position }}</strong></div></div>
+  <section class="farmer-token-pass-content" aria-label="Digital procurement pass">
+    <article class="digital-token-card" data-print-token-card>
+      <div class="digital-token-brand"><img src="{{ url_for('asset_library', asset_path='svg/branding/harvestlink_wordmark.svg') }}" alt="HarvestLink"><span>PROCUREMENT TOKEN</span></div>
+      <div class="digital-token-divider"></div>
+      <div class="digital-token-id-label">TOKEN ID</div>
+      <strong class="digital-token-id" data-pass-token-id>{{ booking.token_number }}</strong>
+      <div class="digital-token-main">
+        <div class="digital-token-facts" data-pass-facts>
+          <div class="digital-token-fact"><span>Farmer Name</span><strong>{{ booking.farmer_name }}</strong></div>
+          <div class="digital-token-fact"><span>Farmer ID</span><strong>FL-{{ '%03d'|format(booking.farmer_id) }}</strong></div>
+          <div class="digital-token-fact"><span>Booking ID</span><strong>{{ booking.public_ref }}</strong></div>
+          <div class="digital-token-fact"><span>Crop</span><strong>{{ booking.crop_name }}{% if booking.crop_variety %} · {{ booking.crop_variety }}{% endif %}</strong></div>
+          <div class="digital-token-fact"><span>Approved Quantity</span><strong>{{ booking.approved_quantity_display }} {{ booking.quantity_unit }}</strong></div>
+          <div class="digital-token-fact"><span>Procurement Date</span><strong>{{ booking.procurement_date }}</strong></div>
+        </div>
+        <div class="digital-token-qr"><div data-pass-qr aria-label="QR code for token reference"></div><small>Scan token reference</small></div>
+      </div>
+      <div class="digital-token-centre"><span>PROCUREMENT CENTRE</span><strong>{{ booking.centre_name }}</strong><p>{{ booking.centre_address or 'Address not available' }}</p></div>
+      <div class="digital-token-instructions"><strong>Instructions</strong><p>Visit the assigned centre on the scheduled procurement date. Present this token for booking verification. Approved quantity is not the same as actual quantity received.</p></div>
+      <footer class="digital-token-footer"><span>Token Status</span><strong class="{{ booking.token_status_class }}">{{ booking.token_status_label }}</strong></footer>
+    </article>
+    <p class="token-qr-note">The QR code encodes only the token and booking references. It does not contain farmer contact or other personal information.</p>
+    <div class="farmer-token-pass-actions">
+      <a class="token-secondary-button" href="{{ url_for('farmer.my_tokens') }}">Close</a>
+      <button class="token-secondary-button" type="button" data-pass-print>Print Token</button>
+      <button class="token-primary-button" type="button" data-pass-download>Download Token</button>
     </div>
-    <p class="token-instruction">{{ booking.crop_name }} · {{ booking.centre_name }}<br>Booking {{ booking.public_ref }}</p>
-    <a class="auth-submit" href="{{ url_for('farmer.booking_queue', public_ref=booking.public_ref) }}">Track Queue</a>
   </section>
+  {% set active_page = "tokens" %}{% include "farmer/shared/mobile-bottom-nav.html" %}
 </main>
 {% endblock %}

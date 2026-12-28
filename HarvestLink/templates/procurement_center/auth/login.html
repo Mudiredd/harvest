@@ -28,8 +28,8 @@
     <section class="admin-auth-panel" aria-labelledby="admin-login-title">
       <div class="admin-auth-card">
         <nav class="admin-auth-tabs" aria-label="Account access">
-          <a class="admin-auth-tab active" href="{{ url_for('procurement_center_login') }}" aria-current="page">Login</a>
-          <a class="admin-auth-tab" href="{{ url_for('procurement_center_register') }}">Register</a>
+          <a class="admin-auth-tab active" href="{{ url_for('admin.login') }}" aria-current="page">Login</a>
+          <a class="admin-auth-tab" href="{{ url_for('admin.register_disabled') }}">Register</a>
         </nav>
 
         <header class="admin-auth-card-header">
@@ -37,7 +37,9 @@
           <p>Sign in to your Procurement Centre workspace.</p>
         </header>
 
-        <form class="admin-auth-form" data-admin-auth-form novalidate>
+        <form class="admin-auth-form" data-admin-auth-form data-admin-login-form method="post" action="{{ url_for('admin.login') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="next" value="{{ next or '' }}">
           <div class="admin-auth-fields">
             <div class="admin-field">
               <label for="admin-login-email">Email or mobile number</label>
@@ -61,7 +63,7 @@
             <a class="admin-auth-link" href="#" aria-label="Password recovery preview">Forgot password?</a>
           </div>
 
-          <p class="admin-auth-error" data-preview-message role="status">UI preview only. Authentication and dashboard navigation will be connected after the Admin UI screens are approved.</p>
+          <p class="admin-auth-error{% if login_error %} visible{% endif %}" data-admin-login-error role="alert"{% if not login_error %} hidden{% endif %}>{{ login_error or '' }}</p>
           <button class="admin-auth-submit" type="submit">Login</button>
         </form>
 
@@ -69,5 +71,13 @@
       </div>
     </section>
   </main>
+  <dialog class="admin-auth-loading-dialog" data-admin-login-loading aria-labelledby="admin-login-loading-title" aria-describedby="admin-login-loading-copy">
+    <div class="admin-auth-loading-content">
+      <span class="admin-auth-loading-spinner" aria-hidden="true"></span>
+      <p class="admin-auth-loading-brand">HarvestLink</p>
+      <h2 id="admin-login-loading-title">Welcome to HarvestLink!</h2>
+      <p id="admin-login-loading-copy">Verifying your admin credentials...</p>
+    </div>
+  </dialog>
 </body>
 </html>

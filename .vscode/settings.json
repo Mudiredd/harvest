@@ -1,4 +1,16 @@
 {
+    "files.associations": {
+        "HarvestLink/templates/**/*.html": "html",
+        "HarvestLink/templates/**/*.jinja": "jinja-html",
+        "HarvestLink/templates/**/*.jinja2": "jinja-html",
+        "HarvestLink/templates/**/*.html.j2": "jinja-html",
+        "HarvestLink/templates/**/*.html.jinja": "jinja-html",
+        "templates/**/*.html": "html",
+        "templates/**/*.jinja": "jinja-html",
+        "templates/**/*.jinja2": "jinja-html",
+        "templates/**/*.html.j2": "jinja-html",
+        "templates/**/*.html.jinja": "jinja-html"
+    },
     "python-envs.pythonProjects": [
         {
             "path": "HarvestLink",

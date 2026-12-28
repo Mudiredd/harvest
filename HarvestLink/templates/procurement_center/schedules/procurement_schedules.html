@@ -12,27 +12,30 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-components.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-schedules.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-global-loading.css') }}">
+  <script src="{{ url_for('static', filename='procurement_center/js/admin-cache.js') }}" defer></script>
+  <meta name="csrf-token" content="{{ csrf_token }}">
   <script src="{{ url_for('static', filename='procurement_center/js/admin-dashboard.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='procurement_center/js/admin-schedules.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='procurement_center/js/admin-schedules.js', v='20261221') }}" defer></script>
 </head>
-<body class="admin-dashboard-body">
+<body class="admin-dashboard-body" data-admin-scope="{{ admin_cache_scope }}">
   <div class="admin-shell">
     <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin navigation">
       <div class="admin-sidebar-head">
-        <a class="admin-brand" href="{{ url_for('procurement_center_dashboard') }}" aria-label="HarvestLink Dashboard"><img src="{{ url_for('asset_library', asset_path='svg/branding/harvestlink_wordmark.svg') }}" alt="HarvestLink"></a>
+        <a class="admin-brand" href="{{ url_for('admin.dashboard') }}" aria-label="HarvestLink Dashboard"><img src="{{ url_for('asset_library', asset_path='svg/branding/harvestlink_wordmark.svg') }}" alt="HarvestLink"></a>
         <button class="admin-icon-button admin-sidebar-close" type="button" data-close-drawer aria-label="Close navigation">×</button>
       </div>
       <nav class="admin-sidebar-nav">
-        <a class="admin-nav-item" href="{{ url_for('procurement_center_dashboard') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/home.svg') }}" alt=""><span>Dashboard</span></a>
+        <a class="admin-nav-item" href="{{ url_for('admin.dashboard') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/home.svg') }}" alt=""><span>Dashboard</span></a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_manage_farmers') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""><span>Manage Farmers</span></a>
         <a class="admin-nav-item active" href="{{ url_for('procurement_center_schedules') }}" aria-current="page"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""><span>Create Procurement Schedules</span></a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_bookings') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/check.svg') }}" alt=""><span>Manage Booking Requests</span></a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_tokens') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/qr.svg') }}" alt=""><span>Generate Digital Tokens</span></a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_queue') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/hourglass.svg') }}" alt=""><span>Manage Queue</span></a>
-        <span class="admin-nav-item planned" aria-disabled="true"><img src="{{ url_for('asset_library', asset_path='svg/icons/crop.svg') }}" alt=""><span>Update Procurement</span></span>
+        <a class="admin-nav-item" href="{{ url_for('admin.procurement_update_page') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/crop.svg') }}" alt=""><span>Update Procurement</span></a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_rescheduling') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar_clock.svg') }}" alt=""><span>Manage Rescheduling</span></a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_reports') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/info.svg') }}" alt=""><span>Generate Reports</span></a>
-        <a class="admin-nav-item" href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt=""><span>Profile &amp; Settings</span></a>
+        <a class="admin-nav-item" href="{{ url_for('admin.profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt=""><span>Profile &amp; Settings</span></a>
       </nav>
     </aside>
     <button class="admin-drawer-backdrop" type="button" data-close-drawer aria-label="Close navigation"></button>
@@ -45,20 +48,34 @@
         </div>
         <div class="admin-topbar-actions">
           <div class="admin-popover-wrap"><button class="admin-icon-button notification-button" type="button" data-notification-toggle aria-expanded="false" aria-label="Notifications"><img src="{{ url_for('asset_library', asset_path='svg/icons/bell.svg') }}" alt=""><span class="notification-dot" aria-hidden="true"></span></button><div class="admin-popover notification-popover" data-notification-menu hidden><strong>Notifications</strong><p>Preview: New procurement schedules can be published here.</p></div></div>
-          <div class="admin-popover-wrap"><button class="admin-profile-button" type="button" data-profile-toggle aria-expanded="false"><span class="admin-avatar" aria-hidden="true">RA</span><span class="admin-profile-name">Ramesh Admin</span><span class="profile-chevron" aria-hidden="true">⌄</span></button><div class="admin-popover profile-popover" data-profile-menu hidden><a href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt="">My Profile</a><a href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt="">Settings</a><a href="{{ url_for('procurement_center_login') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/logout.svg') }}" alt="">Logout</a></div></div>
+          <div class="admin-popover-wrap"><button class="admin-profile-button" type="button" data-profile-toggle aria-expanded="false"><span class="admin-avatar" aria-hidden="true">RA</span><span class="admin-profile-name">Ramesh Admin</span><span class="profile-chevron" aria-hidden="true">⌄</span></button><div class="admin-popover profile-popover" data-profile-menu hidden><a href="{{ url_for('admin.profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt="">My Profile</a><a href="{{ url_for('admin.profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt="">Settings</a><form method="post" action="{{ url_for('admin.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit"><img src="{{ url_for('asset_library', asset_path='svg/icons/logout.svg') }}" alt="">Logout</button></form></div></div>
         </div>
       </header>
 
       <main class="admin-main-content schedule-main">
         <section class="admin-intro schedule-intro"><div><p class="admin-eyebrow">Schedule management</p><h1>Create Procurement Schedule</h1><p>Create and publish crop requirements for your procurement centre.</p></div></section>
 
+        <section class="admin-panel saved-schedules-panel" aria-labelledby="saved-schedules-heading">
+          <header class="admin-panel-header"><div><p class="admin-panel-eyebrow">Saved schedules</p><h2 id="saved-schedules-heading">Admin Schedule List</h2></div><span class="update-record-count" data-schedule-count>0 schedules</span></header>
+          <div class="admin-table-wrap schedule-list-table-wrap" data-schedule-table-wrap><table class="admin-table"><thead><tr><th>Title</th><th>Crop</th><th>Required</th><th>Procurement Dates</th><th>Status</th><th>Action</th></tr></thead><tbody data-schedule-list></tbody></table></div>
+          <div class="schedule-list-cards" data-schedule-cards></div>
+          <p class="schedule-list-empty" data-schedule-list-empty hidden>No schedules have been saved for this centre.</p>
+        </section>
+
+        <section class="admin-panel schedule-history-panel" aria-labelledby="completed-schedules-heading" data-completed-panel hidden>
+          <header class="admin-panel-header"><div><p class="admin-panel-eyebrow">Completed history</p><h2 id="completed-schedules-heading">Completed Procurement Schedules</h2></div><span class="update-record-count" data-completed_count>0 completed</span></header>
+          <div class="admin-table-wrap schedule-list-table-wrap" data-completed-table-wrap><table class="admin-table"><thead><tr><th>Title</th><th>Crop</th><th>Required</th><th>Procurement Dates</th><th>Actual Received</th><th>Status</th></tr></thead><tbody data-completed-list></tbody></table></div>
+          <div class="schedule-list-cards" data-completed-cards></div>
+          <p class="schedule-list-empty" data-completed-empty hidden>No completed procurement schedules.</p>
+        </section>
+
         <div class="schedule-layout">
           <form class="schedule-form" id="schedule-form" novalidate>
-            <section class="admin-panel schedule-section">
-              <header class="schedule-section-header"><div><p class="admin-panel-eyebrow">Basic information</p><h2>Procurement Details</h2></div></header>
+            <section class="admin-panel schedule-section" aria-labelledby="procurement-details-heading">
+              <header class="schedule-section-header"><div><p class="admin-panel-eyebrow">Section 1 · Basic information</p><h2 id="procurement-details-heading">Procurement Details</h2></div></header>
               <div class="schedule-field-grid">
                 <div class="schedule-field schedule-field-full"><label for="schedule-title">Schedule Title <span>*</span></label><input id="schedule-title" name="title" type="text" placeholder="Kharif Paddy Procurement – December"><small class="schedule-error" data-error-for="title"></small></div>
-                <div class="schedule-field"><label for="crop-type">Crop Type <span>*</span></label><select id="crop-type" name="cropType"><option value="">Select crop</option><option>Paddy</option><option>Maize</option><option>Cotton</option><option>Chilli</option><option>Turmeric</option><option>Other</option></select><small class="schedule-error" data-error-for="cropType"></small></div>
+                <div class="schedule-field"><label for="crop-type">Crop Type <span>*</span></label><select id="crop-type" name="cropType"><option value="">Select crop</option><option>Paddy</option><option>Wheat</option><option>Maize</option><option>Cotton</option></select><small class="schedule-error" data-error-for="cropType"></small></div>
                 <div class="schedule-field"><label for="crop-variety">Crop Variety <span class="optional">Optional</span></label><input id="crop-variety" name="cropVariety" type="text" placeholder="Example: Basmati"></div>
                 <div class="schedule-field"><label for="required-quantity">Required Quantity <span>*</span></label><div class="schedule-unit-input"><input id="required-quantity" name="requiredQuantity" type="number" min="0.01" step="0.01" placeholder="100"><span>Q</span></div><small class="schedule-error" data-error-for="requiredQuantity"></small></div>
                 <div class="schedule-field"><label for="date-from">Procurement Date From <span>*</span></label><input id="date-from" name="dateFrom" type="date"><small class="schedule-error" data-error-for="dateFrom"></small></div>
@@ -67,8 +84,8 @@
               </div>
             </section>
 
-            <section class="admin-panel schedule-section">
-              <header class="schedule-section-header"><div><p class="admin-panel-eyebrow">Date-wise allocation</p><h2>Daily Procurement Capacity</h2></div></header>
+            <section class="admin-panel schedule-section" aria-labelledby="daily-capacity-heading">
+              <header class="schedule-section-header"><div><p class="admin-panel-eyebrow">Section 2 · Date-wise allocation</p><h2 id="daily-capacity-heading">Daily Procurement Capacity</h2></div></header>
               <p class="schedule-section-description">Set the maximum quantity your centre can procure on each scheduled date.</p>
               <div class="schedule-capacity-summary">
                 <div><span>Required Quantity</span><strong data-required-summary>— Q</strong></div>
@@ -81,18 +98,18 @@
               <small class="schedule-error" data-error-for="capacity"></small>
             </section>
 
-            <section class="admin-panel schedule-section">
-              <header class="schedule-section-header"><div><p class="admin-panel-eyebrow">Fixed centre profile</p><h2>Procurement Centre Information</h2></div></header>
+            <section class="admin-panel schedule-section" aria-labelledby="centre-info-heading">
+              <header class="schedule-section-header"><div><p class="admin-panel-eyebrow">Section 3 · Centre details</p><h2 id="centre-info-heading">Procurement Centre Information</h2></div></header>
               <div class="schedule-centre-grid">
-                <div><span>Centre Name</span><strong>Greenfield Procurement Centre</strong></div>
-                <div><span>Centre Address</span><strong>12 Market Road, Greenfield, Telangana</strong></div>
-                <div><span>Contact Information</span><strong>+91 98765 43210 · centre.preview@example.com</strong></div>
+                <div><span>Centre Name</span><strong>{{ admin.centre_name or 'Procurement Centre' }}</strong></div>
+                <div><span>Centre Address</span><strong>{{ admin.centre_address or 'Address not provided' }}</strong></div>
+                <div><span>Contact Information</span><strong>{{ admin.centre_phone or 'Contact number not provided' }}</strong></div>
               </div>
-              <p class="schedule-preview-note">Preview information only. Centre details will come from the administrator’s profile in a future implementation.</p>
+              <p class="schedule-preview-note">Schedule details will be published for your assigned procurement centre.</p>
             </section>
 
-            <section class="admin-panel schedule-section">
-              <header class="schedule-section-header"><div><p class="admin-panel-eyebrow">Farmer guidance</p><h2>Additional Instructions</h2></div></header>
+            <section class="admin-panel schedule-section" aria-labelledby="instructions-heading">
+              <header class="schedule-section-header"><div><p class="admin-panel-eyebrow">Section 4 · Farmer guidance</p><h2 id="instructions-heading">Additional Instructions</h2></div></header>
               <div class="schedule-field schedule-field-full"><label for="instructions">Additional Instructions for Farmers <span class="optional">Optional</span></label><textarea id="instructions" name="instructions" rows="4" placeholder="Bring your digital token and ensure that the produce is clean and ready for inspection."></textarea></div>
             </section>
 
@@ -111,7 +128,7 @@
               <header class="schedule-section-header"><div><p class="admin-panel-eyebrow">Live form preview</p><h2 id="schedule-preview-title">Schedule Preview</h2></div><span class="schedule-status draft" data-preview-status>Draft</span></header>
               <div class="schedule-preview-body">
                 <div class="schedule-preview-heading"><span>Schedule Title</span><h3 data-preview-title>Untitled Procurement Schedule</h3></div>
-                <dl class="schedule-preview-grid"><div><dt>Crop Type</dt><dd data-preview-crop>Not selected</dd></div><div><dt>Crop Variety</dt><dd data-preview-variety>Not specified</dd></div><div><dt>Required Quantity</dt><dd data-preview-required>— Q</dd></div><div><dt>Procurement Dates</dt><dd data-preview-dates>Not selected</dd></div><div><dt>Procurement Centre</dt><dd>Greenfield Procurement Centre</dd></div><div><dt>Total Configured</dt><dd data-preview-configured>0 Q</dd></div></dl>
+                <dl class="schedule-preview-grid"><div><dt>Crop Type</dt><dd data-preview-crop>Not selected</dd></div><div><dt>Crop Variety</dt><dd data-preview-variety>Not specified</dd></div><div><dt>Required Quantity</dt><dd data-preview-required>— Q</dd></div><div><dt>Procurement Dates</dt><dd data-preview-dates>Not selected</dd></div><div><dt>Procurement Centre</dt><dd>{{ admin.centre_name or 'Procurement Centre' }}</dd></div><div><dt>Total Configured</dt><dd data-preview-configured>0 Q</dd></div><div class="schedule-preview-description"><dt>Additional Description</dt><dd data-preview-description>No description added.</dd></div></dl>
                 <div class="schedule-preview-capacity"><h3>Daily Date-wise Capacity</h3><div data-preview-capacity><p>No dates configured.</p></div></div>
                 <div class="schedule-preview-instructions"><h3>Additional Instructions</h3><p data-preview-instructions>No instructions added.</p></div>
               </div>
@@ -126,14 +143,21 @@
   <section class="schedule-modal" data-publish-modal role="dialog" aria-modal="true" aria-labelledby="publish-title" aria-hidden="true">
     <header><div><p class="admin-panel-eyebrow">Confirm publication</p><h2 id="publish-title">Publish Procurement Schedule?</h2></div><button type="button" data-close-publish aria-label="Close confirmation">×</button></header>
     <div class="schedule-modal-content" data-publish-summary></div>
-    <footer><button class="schedule-secondary-action" type="button" data-close-publish>Cancel</button><button class="schedule-primary-action" type="button" data-confirm-publish>Confirm Publish</button></footer>
+    <footer><button class="schedule-secondary-action" type="button" data-close-publish>Cancel</button><button class="schedule-primary-action publish-confirm-button" type="button" data-confirm-publish><span class="publish-spinner" data-publish-spinner hidden aria-hidden="true"></span><span data-publish-label>Confirm Publish</span></button></footer>
   </section>
 
   <div class="schedule-modal-backdrop" data-reset-backdrop hidden></div>
   <section class="schedule-modal compact" data-reset-modal role="dialog" aria-modal="true" aria-labelledby="reset-title" aria-hidden="true">
-    <header><div><p class="admin-panel-eyebrow">Clear schedule</p><h2 id="reset-title">Reset this schedule?</h2></div><button type="button" data-close-reset aria-label="Close reset confirmation">×</button></header>
-    <div class="schedule-modal-content"><p>Entered schedule details and date-wise capacities will be cleared. This action cannot be undone.</p></div>
+    <header><div><p class="admin-panel-eyebrow">Clear schedule</p><h2 id="reset-title" data-reset-title>Reset this schedule?</h2></div><button type="button" data-close-reset aria-label="Close reset confirmation">×</button></header>
+    <div class="schedule-modal-content"><p data-reset-message>Entered schedule details and date-wise capacities will be cleared.</p></div>
     <footer><button class="schedule-secondary-action" type="button" data-close-reset>Cancel</button><button class="schedule-danger-action" type="button" data-confirm-reset>Reset Form</button></footer>
+  </section>
+
+  <div class="schedule-modal-backdrop" data-delete-backdrop hidden></div>
+  <section class="schedule-modal compact" data-delete-modal role="dialog" aria-modal="true" aria-labelledby="delete-title" aria-hidden="true">
+    <header><div><p class="admin-panel-eyebrow">Archive schedule</p><h2 id="delete-title">Remove this schedule?</h2></div><button type="button" data-close-delete aria-label="Close confirmation">×</button></header>
+    <div class="schedule-modal-content"><p data-delete-message>The schedule will be removed from the active list. Existing procurement history will be preserved.</p></div>
+    <footer><button class="schedule-secondary-action" type="button" data-close-delete>Cancel</button><button class="schedule-danger-action" type="button" data-confirm-delete>Remove Schedule</button></footer>
   </section>
 </body>
 </html>

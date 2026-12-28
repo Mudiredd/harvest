@@ -7,7 +7,7 @@
     <div class="confirmation-check">✓</div>
     <h2>Crop Details Saved</h2>
     <p>Your submission is awaiting schedule selection.</p>
-    <dl class="confirmation-details"><div><dt>Reference</dt><dd>{{ submission.reference }}</dd></div><div><dt>Crop</dt><dd>{{ submission.crop_name }}</dd></div><div><dt>Quantity</dt><dd>{{ submission.quantity }} {{ submission.quantity_unit }}</dd></div><div><dt>Date Range</dt><dd>{{ submission.preferred_from_date or submission.preferred_date }} → {{ submission.preferred_to_date or submission.preferred_date }}</dd></div><div><dt>Status</dt><dd>{{ submission.submission_status or 'Awaiting Schedule Selection' }}</dd></div></dl>
+    <dl class="confirmation-details"><div><dt>Reference</dt><dd>{{ submission.reference }}</dd></div><div><dt>Crop</dt><dd>{{ submission.crop_name }}</dd></div><div><dt>Quantity</dt><dd>{{ submission.quantity }} {{ submission.quantity_unit }}</dd></div><div><dt>Preferred procurement date</dt><dd>{{ submission.preferred_date or submission.preferred_from_date }}</dd></div><div><dt>Status</dt><dd>{{ submission.submission_status or 'Awaiting Schedule Selection' }}</dd></div></dl>
     <a class="auth-submit" href="{{ url_for('farmer.matching_schedules', submission_id=submission.id) }}">View Available Schedules</a>
     <a class="confirmation-secondary" href="{{ url_for('farmer.dashboard') }}">Back to Dashboard</a>
   </section>

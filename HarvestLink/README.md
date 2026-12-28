@@ -86,3 +86,15 @@ FLASK_APP=app.py .venv/bin/flask reset-admin-password --email admin@example.com
 ```
 
 Optional SMTP variables: `HARVESTLINK_SMTP_HOST`, `HARVESTLINK_SMTP_PORT`, `HARVESTLINK_SMTP_USERNAME`, `HARVESTLINK_SMTP_PASSWORD`, `HARVESTLINK_SMTP_TLS`, `HARVESTLINK_SMTP_FROM`. SMTP delivery is not active unless configured and tested.
+
+## Queue Realtime updates
+
+The Farmer Queue Tracking and Admin Queue pages use Supabase Postgres Changes when configured. Apply `database/migrations/011_queue_realtime.sql` with the database owner. The migration adds only `queue_entries` to `supabase_realtime`, enables row-level security, and grants the browser role read-only access filtered to the Flask-issued Farmer or Admin scope.
+
+Set `HARVESTLINK_SUPABASE_URL`, `HARVESTLINK_SUPABASE_PUBLISHABLE_KEY`, and `HARVESTLINK_SUPABASE_JWT_SECRET` in the server environment. The JWT signing secret must be the project's legacy HS256 JWT secret and must never be exposed to the browser. Do not configure a service-role key in the browser. Rebuild static modules after changing Realtime JS with `npm run build:queue-realtime` from the workspace root.
+
+## Farmer registration
+
+Farmers register directly using the registration form. Flask validates the submitted fields, checks for duplicate phone numbers through the database uniqueness constraint, hashes the password, creates the Farmer row in Supabase, and starts the Farmer session. Firebase Phone Authentication is not part of Farmer registration.
+
+Run the app tests from `HarvestLink` with `.venv/bin/python -m pytest testing/test_realtime_auth_service.py testing/test_queue_realtime_routes.py -q`; run browser-component tests from the workspace root with `npm run test:queue-realtime`. To run the live RLS isolation checks against the configured database, set `HARVESTLINK_TEST_REALTIME_RLS=1` and run `.venv/bin/python -m pytest testing/test_queue_realtime_rls.py -q`. These checks are read-only.

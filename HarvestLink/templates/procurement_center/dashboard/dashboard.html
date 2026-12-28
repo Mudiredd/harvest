@@ -11,19 +11,23 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-layout.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-components.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-global-loading.css') }}">
+  <script src="{{ url_for('static', filename='procurement_center/js/admin-cache.js') }}" defer></script>
   <script src="{{ url_for('static', filename='procurement_center/js/admin-dashboard.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='procurement_center/js/admin-dashboard-procurement.js') }}" defer></script>
 </head>
-<body class="admin-dashboard-body">
+<body class="admin-dashboard-body" data-admin-scope="{{ admin_cache_scope }}">
+  {% set admin_initials = admin.name.split() %}
   <div class="admin-shell">
     <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin navigation">
       <div class="admin-sidebar-head">
-        <a class="admin-brand" href="{{ url_for('procurement_center_dashboard') }}" aria-label="HarvestLink Dashboard">
+        <a class="admin-brand" href="{{ url_for('admin.dashboard') }}" aria-label="HarvestLink Dashboard">
           <img src="{{ url_for('asset_library', asset_path='svg/branding/harvestlink_wordmark.svg') }}" alt="HarvestLink">
         </a>
         <button class="admin-icon-button admin-sidebar-close" type="button" data-close-drawer aria-label="Close navigation">×</button>
       </div>
       <nav class="admin-sidebar-nav">
-        <a class="admin-nav-item active" href="{{ url_for('procurement_center_dashboard') }}" aria-current="page">
+        <a class="admin-nav-item active" href="{{ url_for('admin.dashboard') }}" aria-current="page">
           <img src="{{ url_for('asset_library', asset_path='svg/icons/home.svg') }}" alt=""><span>Dashboard</span>
         </a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_manage_farmers') }}" aria-label="Manage Farmers">
@@ -33,10 +37,10 @@
         <a class="admin-nav-item" href="{{ url_for('procurement_center_bookings') }}" aria-label="Manage Booking Requests"><img src="{{ url_for('asset_library', asset_path='svg/icons/check.svg') }}" alt=""><span>Manage Booking Requests</span></a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_tokens') }}" aria-label="Generate Digital Tokens"><img src="{{ url_for('asset_library', asset_path='svg/icons/qr.svg') }}" alt=""><span>Generate Digital Tokens</span></a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_queue') }}" aria-label="Manage Queue"><img src="{{ url_for('asset_library', asset_path='svg/icons/hourglass.svg') }}" alt=""><span>Manage Queue</span></a>
-        <span class="admin-nav-item planned" aria-disabled="true"><img src="{{ url_for('asset_library', asset_path='svg/icons/crop.svg') }}" alt=""><span>Update Procurement</span></span>
+        <a class="admin-nav-item" href="{{ url_for('admin.procurement_update_page') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/crop.svg') }}" alt=""><span>Update Procurement</span></a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_rescheduling') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar_clock.svg') }}" alt=""><span>Manage Rescheduling</span></a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_reports') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/info.svg') }}" alt=""><span>Generate Reports</span></a>
-        <a class="admin-nav-item" href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt=""><span>Profile &amp; Settings</span></a>
+        <a class="admin-nav-item" href="{{ url_for('admin.profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt=""><span>Profile &amp; Settings</span></a>
       </nav>
     </aside>
     <button class="admin-drawer-backdrop" type="button" data-close-drawer aria-label="Close navigation"></button>
@@ -49,7 +53,7 @@
           </button>
           <div>
             <p class="admin-page-title">Dashboard</p>
-            <p class="admin-centre-name">Greenfield Procurement Centre</p>
+            <p class="admin-centre-name">{{ admin.centre_name }}</p>
           </div>
         </div>
         <div class="admin-topbar-actions">
@@ -66,79 +70,83 @@
           </div>
           <div class="admin-popover-wrap">
             <button class="admin-profile-button" type="button" data-profile-toggle aria-expanded="false">
-              <span class="admin-avatar" aria-hidden="true">RA</span>
-              <span class="admin-profile-name">Ramesh Admin</span>
+              <span class="admin-avatar" aria-hidden="true">{{ (admin_initials[0][0] ~ (admin_initials[1][0] if admin_initials|length > 1 else ''))|upper }}</span>
+              <span class="admin-profile-name">{{ admin.name }}</span>
               <span class="profile-chevron" aria-hidden="true">⌄</span>
             </button>
             <div class="admin-popover profile-popover" data-profile-menu hidden>
-              <a href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt="">My Profile</a>
-              <a href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt="">Settings</a>
-              <a href="{{ url_for('procurement_center_login') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/logout.svg') }}" alt="">Logout</a>
+              <a href="{{ url_for('admin.profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt="">My Profile</a>
+              <a href="{{ url_for('admin.profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt="">Settings</a>
+              <form method="post" action="{{ url_for('admin.logout') }}" data-admin-logout-form>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit"><img src="{{ url_for('asset_library', asset_path='svg/icons/logout.svg') }}" alt="">Logout</button>
+              </form>
             </div>
           </div>
         </div>
       </header>
 
-      <main class="admin-main-content">
+      <main class="admin-main-content" data-dashboard-procurement-api="{{ url_for('admin.dashboard_procurement_data') }}">
         <section class="admin-intro" aria-labelledby="dashboard-heading">
           <div>
             <p class="admin-eyebrow">Procurement overview</p>
-            <h1 id="dashboard-heading">Good Morning, Admin!</h1>
+            <h1 id="dashboard-heading">Good Morning, {{ admin.name }}!</h1>
             <p>Here’s an overview of your procurement centre.</p>
           </div>
-          <time datetime="2026-12-17">Thursday, 17 December 2026</time>
+          <time datetime="{{ dashboard_today }}">{{ dashboard_today }}</time>
         </section>
 
-        <section class="admin-summary-grid" aria-label="Today’s procurement summary">
+        <section class="admin-summary-grid" aria-label="Live procurement summary">
           <article class="admin-stat-card">
             <div class="admin-stat-icon olive"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""></div>
-            <div class="admin-stat-content"><p>Farmers Booked Today</p><strong>42</strong><span>Distinct farmers</span></div>
-            <span class="admin-stat-label">Today</span>
+            <div class="admin-stat-content"><p>Overall Required</p><strong data-dashboard-required>{{ '%.2f'|format(overall_required_kg / 100) }} <small>Qtl</small></strong><span>Published schedules</span></div>
           </article>
           <article class="admin-stat-card">
             <div class="admin-stat-icon golden"><img src="{{ url_for('asset_library', asset_path='svg/icons/crop.svg') }}" alt=""></div>
-            <div class="admin-stat-content"><p>Actual Procurement Today</p><strong>20 <small>Q</small></strong><span>Produce received</span></div>
+            <div class="admin-stat-content"><p>Overall Actual Received</p><strong data-dashboard-actual>{{ '%.2f'|format(overall_actual_kg / 100) }} <small>Qtl</small></strong><span>Saved receipt history</span></div>
           </article>
           <article class="admin-stat-card">
             <div class="admin-stat-icon pastel"><img src="{{ url_for('asset_library', asset_path='svg/icons/check.svg') }}" alt=""></div>
-            <div class="admin-stat-content"><p>Approved Quantity Today</p><strong>50 <small>Q</small></strong><span>Scheduled and approved</span></div>
+            <div class="admin-stat-content"><p>Overall Remaining</p><strong data-dashboard-remaining>{{ '%.2f'|format(overall_remaining_kg / 100) }} <small>Qtl</small></strong><span>Required less actual</span></div>
           </article>
           <article class="admin-stat-card">
             <div class="admin-stat-icon purple"><img src="{{ url_for('asset_library', asset_path='svg/icons/hourglass.svg') }}" alt=""></div>
-            <div class="admin-stat-content"><p>Today’s Procurement Progress</p><strong>40%</strong><span>20 Q of 50 Q received</span></div>
-            <div class="admin-progress-mini" aria-label="40 percent procurement progress"><span style="width:40%"></span></div>
+            <div class="admin-stat-content"><p>Overall Completion</p><strong data-dashboard-progress>{{ '%.1f'|format(overall_progress_percent) }}%</strong><span>Across published schedules</span></div>
+            <div class="admin-progress-mini" aria-label="{{ '%.1f'|format(overall_progress_percent) }} percent procurement progress"><span data-dashboard-progress-bar style="width:{{ overall_progress_percent }}%"></span></div>
           </article>
           <article class="admin-stat-card">
             <div class="admin-stat-icon orange"><img src="{{ url_for('asset_library', asset_path='svg/icons/clock.svg') }}" alt=""></div>
-            <div class="admin-stat-content"><p>Pending Booking Requests</p><strong>12</strong><span>Awaiting admin decision</span></div>
+            <div class="admin-stat-content"><p>Yesterday Planned</p><strong>{{ '%.2f'|format(yesterday_procurement.planned_kg / 100) }} <small>Qtl</small></strong><span>Daily slot capacity</span></div>
           </article>
           <article class="admin-stat-card">
             <div class="admin-stat-icon soft-pink"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""></div>
-            <div class="admin-stat-content"><p>Yesterday’s Actual Procurement</p><strong>68 <small>Q</small></strong><span>Previous day received</span></div>
+            <div class="admin-stat-content"><p>Yesterday Actual / Shortfall</p><strong>{{ '%.2f'|format(yesterday_procurement.actual_kg / 100) }} / {{ '%.2f'|format(yesterday_procurement.shortfall_kg / 100) }} <small>Qtl</small></strong><span>Actual received / planned shortfall</span></div>
           </article>
         </section>
 
         <section class="admin-analytics-grid" aria-label="Procurement analytics">
           <article class="admin-panel chart-panel">
-            <header class="admin-panel-header"><div><p class="admin-panel-eyebrow">Today</p><h2>Procurement Progress</h2></div><span class="admin-preview-label">Preview data</span></header>
-            <div class="progress-chart" role="img" aria-label="Approved 50 quintals, actual 20 quintals, remaining 30 quintals">
-              <div class="progress-chart-scale"><span>60 Q</span><span>40 Q</span><span>20 Q</span><span>0</span></div>
+            <header class="admin-panel-header"><div><p class="admin-panel-eyebrow">Published schedules</p><h2>Procurement Progress</h2></div><span class="admin-preview-label">Live Supabase data</span></header>
+            <div class="progress-chart" role="img" aria-label="Overall requirement, actual receipts and remaining quantity">
+              <div class="progress-chart-scale"><span>{{ '%.2f'|format(overall_required_kg / 100) }} Qtl</span><span>{{ '%.2f'|format(overall_required_kg / 200) }} Qtl</span><span>{{ '%.2f'|format(overall_required_kg / 400) }} Qtl</span><span>0</span></div>
               <div class="progress-chart-grid"><i></i><i></i><i></i><i></i></div>
               <div class="progress-chart-bars">
-                <div class="chart-column"><div class="chart-bar approved" style="height:83.33%" data-chart-tooltip="Approved quantity: 50 Q"><span>50</span></div><strong>Approved</strong></div>
-                <div class="chart-column"><div class="chart-bar actual" style="height:33.33%" data-chart-tooltip="Actual received: 20 Q"><span>20</span></div><strong>Actual</strong></div>
-                <div class="chart-column"><div class="chart-bar remaining" style="height:50%" data-chart-tooltip="Remaining: 30 Q"><span>30</span></div><strong>Remaining</strong></div>
+                {% set chart_max = overall_required_kg if overall_required_kg > 0 else 1 %}
+                <div class="chart-column"><div class="chart-bar approved" style="height:100%"><span>{{ '%.2f'|format(overall_required_kg / 100) }}</span></div><strong>Required</strong></div>
+                <div class="chart-column"><div class="chart-bar actual" style="height:{{ (overall_actual_kg / chart_max * 100)|round(1) }}%"><span>{{ '%.2f'|format(overall_actual_kg / 100) }}</span></div><strong>Actual</strong></div>
+                <div class="chart-column"><div class="chart-bar remaining" style="height:{{ (overall_remaining_kg / chart_max * 100)|round(1) }}%"><span>{{ '%.2f'|format(overall_remaining_kg / 100) }}</span></div><strong>Remaining</strong></div>
               </div>
             </div>
           </article>
 
           <article class="admin-panel chart-panel">
-            <header class="admin-panel-header"><div><p class="admin-panel-eyebrow">Today</p><h2>Booked vs Actual Procurement</h2></div><span class="admin-preview-label">Preview data</span></header>
-            <div class="comparison-chart" role="img" aria-label="Booked 72 quintals, approved 50 quintals, actual received 20 quintals">
-              <div class="comparison-row"><span>Booked</span><div><i class="comparison-bar booked" style="width:100%"></i></div><strong>72 Q</strong></div>
-              <div class="comparison-row"><span>Approved</span><div><i class="comparison-bar approved" style="width:69.44%"></i></div><strong>50 Q</strong></div>
-              <div class="comparison-row"><span>Actual</span><div><i class="comparison-bar actual" style="width:27.78%"></i></div><strong>20 Q</strong></div>
-              <div class="comparison-axis"><span>0</span><span>24</span><span>48</span><span>72 Q</span></div>
+            <header class="admin-panel-header"><div><p class="admin-panel-eyebrow">Yesterday · {{ (dashboard_today|string) }}</p><h2>Planned vs Actual</h2></div><span class="admin-preview-label">Live Supabase data</span></header>
+            <div class="comparison-chart" role="img" aria-label="Yesterday planned quantity, actual received and shortfall">
+              {% set yesterday_max = yesterday_procurement.planned_kg if yesterday_procurement.planned_kg > 0 else 1 %}
+              <div class="comparison-row"><span>Planned</span><div><i class="comparison-bar booked" style="width:100%"></i></div><strong>{{ '%.2f'|format(yesterday_procurement.planned_kg / 100) }} Qtl</strong></div>
+              <div class="comparison-row"><span>Actual</span><div><i class="comparison-bar actual" style="width:{{ (yesterday_procurement.actual_kg / yesterday_max * 100)|round(1) }}%"></i></div><strong>{{ '%.2f'|format(yesterday_procurement.actual_kg / 100) }} Qtl</strong></div>
+              <div class="comparison-row"><span>Shortfall</span><div><i class="comparison-bar approved" style="width:{{ (yesterday_procurement.shortfall_kg / yesterday_max * 100)|round(1) }}%"></i></div><strong>{{ '%.2f'|format(yesterday_procurement.shortfall_kg / 100) }} Qtl</strong></div>
+              <div class="comparison-axis"><span>{{ (dashboard_today|string) }}</span><span>Previous day</span></div>
             </div>
           </article>
         </section>
@@ -149,17 +157,12 @@
             <table class="admin-table">
               <thead><tr><th>Farmer Name</th><th>Crop</th><th>Quantity</th><th>Scheduled Date</th><th>Status</th></tr></thead>
               <tbody>
-                <tr><td><strong>Ramesh Kumar</strong></td><td>Paddy</td><td>20 Q</td><td>17 Dec 2026</td><td><span class="status-badge pending">Pending</span></td></tr>
-                <tr><td><strong>Priya Sharma</strong></td><td>Wheat</td><td>15 Q</td><td>17 Dec 2026</td><td><span class="status-badge approved">Approved</span></td></tr>
-                <tr><td><strong>Arun Patel</strong></td><td>Maize</td><td>12 Q</td><td>16 Dec 2026</td><td><span class="status-badge completed">Completed</span></td></tr>
-                <tr><td><strong>Meena Devi</strong></td><td>Cotton</td><td>8 Q</td><td>16 Dec 2026</td><td><span class="status-badge rejected">Rejected</span></td></tr>
+                {% for item in recent_activity %}<tr><td><strong>{{ item.farmer_name }}</strong></td><td>{{ item.crop_name }}</td><td>{{ '%.2f'|format(item.quantity_kg / 100) }} Qtl</td><td>{{ item.procurement_date }}</td><td><span class="status-badge {{ 'approved' if 'Approved' in item.booking_request_status else 'pending' }}">{{ item.booking_request_status }}</span></td></tr>{% else %}<tr><td colspan="5">No bookings are recorded for this centre.</td></tr>{% endfor %}
               </tbody>
             </table>
           </div>
           <div class="admin-mobile-activity">
-            <article><div><strong>Ramesh Kumar</strong><span class="status-badge pending">Pending</span></div><dl><div><dt>Crop</dt><dd>Paddy</dd></div><div><dt>Quantity</dt><dd>20 Q</dd></div><div><dt>Scheduled</dt><dd>17 Dec 2026</dd></div></dl></article>
-            <article><div><strong>Priya Sharma</strong><span class="status-badge approved">Approved</span></div><dl><div><dt>Crop</dt><dd>Wheat</dd></div><div><dt>Quantity</dt><dd>15 Q</dd></div><div><dt>Scheduled</dt><dd>17 Dec 2026</dd></div></dl></article>
-            <article><div><strong>Arun Patel</strong><span class="status-badge completed">Completed</span></div><dl><div><dt>Crop</dt><dd>Maize</dd></div><div><dt>Quantity</dt><dd>12 Q</dd></div><div><dt>Scheduled</dt><dd>16 Dec 2026</dd></div></dl></article>
+            {% for item in recent_activity %}<article><div><strong>{{ item.farmer_name }}</strong><span class="status-badge {{ 'approved' if 'Approved' in item.booking_request_status else 'pending' }}">{{ item.booking_request_status }}</span></div><dl><div><dt>Crop</dt><dd>{{ item.crop_name }}</dd></div><div><dt>Quantity</dt><dd>{{ '%.2f'|format(item.quantity_kg / 100) }} Qtl</dd></div><div><dt>Scheduled</dt><dd>{{ item.procurement_date }}</dd></div></dl></article>{% else %}<p>No recent bookings.</p>{% endfor %}
           </div>
         </section>
 
@@ -168,7 +171,7 @@
           <div class="admin-quick-grid">
             <article class="admin-action-card"><div class="admin-action-icon"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""></div><div><h3>Create Procurement Schedule</h3><p>Define future centre dates and crop capacity.</p></div><button type="button" disabled aria-disabled="true">Page planned</button></article>
             <article class="admin-action-card"><div class="admin-action-icon"><img src="{{ url_for('asset_library', asset_path='svg/icons/check.svg') }}" alt=""></div><div><h3>Review Booking Requests</h3><p>Process farmer booking decisions.</p></div><button type="button" disabled aria-disabled="true">Page planned</button></article>
-            <article class="admin-action-card"><div class="admin-action-icon"><img src="{{ url_for('asset_library', asset_path='svg/icons/crop.svg') }}" alt=""></div><div><h3>Update Procurement</h3><p>Record actual received quantities.</p></div><button type="button" disabled aria-disabled="true">Page planned</button></article>
+            <article class="admin-action-card"><div class="admin-action-icon"><img src="{{ url_for('asset_library', asset_path='svg/icons/crop.svg') }}" alt=""></div><div><h3>Update Procurement</h3><p>Record actual received quantities.</p></div><a class="dashboard-action-link" href="{{ url_for('admin.procurement_update_page') }}">Open Procurement</a></article>
             <article class="admin-action-card"><div class="admin-action-icon"><img src="{{ url_for('asset_library', asset_path='svg/icons/hourglass.svg') }}" alt=""></div><div><h3>Manage Queue</h3><p>Verify arrivals and manage today's farmer queue.</p></div><a class="dashboard-action-link" href="{{ url_for('procurement_center_queue') }}">Open Queue</a></article>
           </div>
         </section>
@@ -176,12 +179,12 @@
         <section class="admin-panel reports-panel" aria-labelledby="reports-heading">
           <header class="admin-panel-header"><div><p class="admin-panel-eyebrow">Reporting</p><h2 id="reports-heading">Reports Overview</h2></div><span class="admin-planned-link" aria-disabled="true">View All Reports — planned</span></header>
           <div class="admin-reports-grid">
-            <div><span>Daily procurement summary</span><strong>20 Q received</strong></div>
-            <div><span>Weekly procurement overview</span><strong>284 Q received</strong></div>
-            <div><span>Monthly procurement overview</span><strong>1,126 Q received</strong></div>
-            <div><span>Booking approval overview</span><strong>83% approved</strong></div>
+            <div><span>Today's planned capacity</span><strong>{{ '%.2f'|format(today_procurement.planned_kg / 100) }} Qtl</strong></div>
+            <div><span>Today's actual received</span><strong>{{ '%.2f'|format(today_procurement.actual_kg / 100) }} Qtl</strong></div>
+            <div><span>Today's shortfall</span><strong>{{ '%.2f'|format(today_procurement.shortfall_kg / 100) }} Qtl</strong></div>
+            <div><span>Pending booking requests</span><strong>{{ pending_booking_count }}</strong></div>
           </div>
-          <p class="admin-preview-note">Static preview metrics; no live report or database calculations are connected.</p>
+          <p class="admin-preview-note">Values are calculated from this centre's published schedule, booking and receipt records.</p>
         </section>
       </main>
     </div>

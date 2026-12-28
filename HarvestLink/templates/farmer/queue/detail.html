@@ -1,8 +1,42 @@
 {% extends "farmer/base.html" %}
 {% block title %}Procurement Status{% endblock %}
 {% block screen %}
-<main class="mobile-screen tracking-screen">
+<main class="mobile-screen tracking-screen" data-farmer-queue-tracking data-farmer-queue-overview="{{ 'true' if not booking.public_ref else 'false' }}" data-booking-ref="{{ booking.public_ref }}" data-booking-id="{{ booking.booking_id or '' }}" data-reschedule-allowed="{{ 'true' if booking.reschedule_allowed else 'false' }}">
   <header class="mobile-topbar"><a class="screen-back light-back" href="{{ url_for('farmer.my_bookings') }}">←</a><h1>Track Queue</h1></header>
-  <section class="tracking-card"><div class="current-status-card"><div><h2>{{ booking.crop_name }}</h2><p>{{ booking.centre_name }} · {{ booking.procurement_date }}</p></div><div class="wait-estimate"><span>Digital Token</span><strong>{{ booking.token_number }}</strong></div></div><section class="tracking-card"><h2>Queue Position</h2><p class="queue-position">{{ booking.queue_position }}</p><p>{{ booking.ahead }} booking(s) ahead</p><p><b>Waiting time:</b> {{ booking.waiting_time or 'Waiting time unavailable' }}</p><p><b>Produce status:</b> {{ booking.procurement_status or 'Waiting in Queue' }}</p></section>{% if booking.public_ref %}<a class="auth-submit" href="{{ url_for('farmer.reschedule_booking', public_ref=booking.public_ref) }}">Request Rescheduling</a>{% else %}<a class="auth-submit" href="{{ url_for('farmer.procurement_schedule') }}">View Schedules</a>{% endif %}</section>{% set active_page = "status" %}{% include "farmer/shared/mobile-bottom-nav.html" %}
+  <section class="queue-page-content" aria-label="Queue tracking details">
+    <header class="queue-page-heading">
+      <span class="queue-page-eyebrow">Procurement tracking</span>
+      <h2>Track your queue</h2>
+      <p>Stay informed about your place at the procurement centre.</p>
+    </header>
+    <article class="queue-booking-card" aria-label="Booking details">
+      <div class="queue-booking-heading"><span class="queue-crop-icon" aria-hidden="true">{% if 'paddy' in booking.crop_name|lower or 'rice' in booking.crop_name|lower %}🌾{% else %}✳{% endif %}</span><div><span class="queue-booking-label">Crop</span><h3 data-live-crop>{{ booking.crop_name }}</h3></div><span class="queue-state-badge queue-state-{{ (booking.queue_status or 'not-joined')|lower|replace(' ', '-') }}" data-live-queue-badge>{{ booking.queue_status or ('Not checked in' if booking.public_ref else 'No active booking') }}</span></div>
+      <div class="queue-token-block"><span>Digital token</span><strong data-live-token>{{ booking.token_number or 'Not generated' }}</strong></div>
+      <div class="queue-booking-facts">
+        <div><small>Approved quantity</small><strong data-live-approved>{{ booking.approved_quantity_display or '—' }}{% if booking.quantity_unit %} {{ booking.quantity_unit }}{% endif %}</strong></div>
+        <div><small>Procurement date</small><strong data-live-date>{{ booking.procurement_date or '—' }}</strong></div>
+        <div class="queue-centre-fact"><small>Procurement centre</small><strong data-live-centre>{{ booking.centre_name or '—' }}</strong>{% if booking.centre_address %}<span>{{ booking.centre_address }}</span>{% endif %}</div>
+      </div>
+    </article>
+    <section class="queue-live-card" aria-label="Live queue progress">
+      <header class="queue-live-heading"><div><span class="queue-live-eyebrow">Live queue</span><h2>Queue progress</h2></div><span class="queue-live-dot" aria-hidden="true"></span></header>
+      {% if booking.queue_completed %}
+      <section data-live-queue-completed class="queue-completed-message"><span class="booking-status completed">Procurement Completed</span><h2>Procurement Completed</h2><p>This booking has been completed at the procurement centre.</p></section>
+      {% elif booking.queue_joined %}
+      <section data-live-queue-position-section class="queue-progress-state queue-progress-active">
+        <div class="queue-position-summary"><span class="queue-position-number" data-live-queue-position>{{ booking.queue_position }}</span><div><strong>Your position</strong><span><b data-live-queue-ahead>{{ booking.ahead }}</b> farmer(s) ahead of you</span></div></div>
+        <div class="queue-progress-track" role="img" aria-label="Your queue position is {{ booking.queue_position }}"><span data-queue-progress-fill style="--queue-progress: {{ 100 if booking.queue_position == 1 else [12, (100 / booking.queue_position)|round|int]|max }}%"></span></div>
+        <div class="queue-wait-panel"><span class="queue-wait-icon" aria-hidden="true">◷</span><div><small>Estimated waiting time</small><strong data-live-queue-wait>{{ booking.waiting_time or 'Being calculated' }}</strong></div></div>
+        <p class="queue-status-explainer" data-live-queue-explainer>{% if booking.queue_status in ('Called', 'In Service') %}The centre is serving your turn. Please stay nearby and follow staff instructions.{% else %}Your check-in is recorded. We’ll keep your position and estimate up to date.{% endif %}</p>
+      </section>
+      {% else %}
+      <section data-live-queue-not-joined class="queue-not-joined"><span class="queue-checkin-icon" aria-hidden="true">⌖</span><div><h3>{{ 'No active booking found' if not booking.booking_id else 'Waiting for centre check-in' }}</h3><p>{{ 'Queue tracking will appear here after you have an approved booking and digital token.' if not booking.booking_id else 'Your queue position and estimated waiting time will appear after the procurement centre scans your token at arrival.' }}</p></div></section>
+      {% endif %}
+      <div class="queue-live-footer" data-live-queue-procurement-status {% if booking.queue_completed %}hidden{% endif %}><span>Current status</span><strong data-live-queue-status>{{ booking.queue_status or booking.procurement_status or 'Awaiting token check-in' }}</strong></div>
+      <p data-queue-live-status role="status" aria-live="polite" hidden>Reconnecting to live updates…</p>
+    </section>
+    {% if booking.public_ref and booking.reschedule_allowed %}<a class="queue-reschedule-link" data-reschedule-link href="{{ url_for('farmer.reschedule_booking', public_ref=booking.public_ref) }}">Request rescheduling <span aria-hidden="true">→</span></a>{% elif booking.public_ref and booking.queue_active %}<p class="queue-reschedule-locked" data-queue-reschedule-locked>Rescheduling is unavailable after queue check-in.</p>{% elif not booking.public_ref %}<a class="queue-reschedule-link" href="{{ url_for('farmer.procurement_schedule') }}">View schedules <span aria-hidden="true">→</span></a>{% endif %}
+  </section>{% set active_page = "status" %}{% include "farmer/shared/mobile-bottom-nav.html" %}
 </main>
+{% if realtime_config %}<script type="application/json" id="harvestlink-realtime-config">{{ realtime_config|tojson }}</script><script type="module" src="{{ url_for('static', filename='js/farmer-queue-realtime.bundle.js', v='20261228-arrival-refresh') }}"></script>{% endif %}
 {% endblock %}

@@ -1,7 +1,7 @@
 {% extends "farmer/base.html" %}
 {% block title %}Procurement Schedule{% endblock %}
 {% block screen %}
-<main class="mobile-screen schedule-screen">
+<main class="mobile-screen schedule-screen" data-farmer-schedules data-realtime-attached="false" data-submission-id="{{ submission.id if submission else '' }}" data-schedule-date="{{ preferred_date }}" data-schedule-crop="{{ selected_crop }}">
   <header class="mobile-topbar schedule-topbar">
     <a class="screen-back light-back" href="{{ url_for('farmer.dashboard') }}" aria-label="Back to dashboard"><span aria-hidden="true">←</span></a>
     <h1>Procurement Schedule</h1>
@@ -12,9 +12,17 @@
       <button class="schedule-tab" id="past-tab" type="button" role="tab" aria-selected="false" aria-controls="past-panel" data-schedule-tab="past">Past</button>
     </div>
     {% if booking_error %}<p class="notice" role="alert">{{ booking_error }}</p>{% endif %}
+    {% if submission %}
+    <section class="schedule-date-picker" aria-label="Preferred procurement date">
+      <label class="crop-field" for="schedule-preferred-date"><span>Preferred Procurement Date</span><span class="date-wrap"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""><input id="schedule-preferred-date" type="date" value="{{ preferred_date }}" data-preferred-date-url="{{ url_for('farmer.update_preferred_procurement_date', submission_id=submission.id) }}" data-submission-id="{{ submission.id }}" data-csrf-token="{{ csrf_token }}" required></span></label>
+      <label class="crop-field" for="schedule-crop"><span>Crop Type</span><select id="schedule-crop" data-schedule-crop data-selected-crop="{{ selected_crop }}">{% for crop in crop_options %}<option value="{{ crop }}" {% if crop == selected_crop %}selected{% endif %}>{{ crop }}</option>{% endfor %}</select></label>
+      <p class="schedule-submission-context">Matching {{ submission.crop_name }}{% if submission.crop_variety %} · {{ submission.crop_variety }}{% endif %}</p>
+      <p class="notice" role="status" data-schedule-date-status hidden></p>
+    </section>
+    {% endif %}
     <div id="upcoming-panel" class="schedule-panel" role="tabpanel" aria-labelledby="upcoming-tab" data-schedule-panel="upcoming">
       {% for item in upcoming_schedule %}
-      <article class="schedule-card">
+      <article class="schedule-card" data-live-schedule-card>
         <header class="schedule-card-header">
           <div class="schedule-date-block">
             <img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt="" aria-hidden="true">
@@ -25,34 +33,43 @@
 
         <div class="schedule-card-body">
           <div class="schedule-main-info">
-            <span class="schedule-label">Crop</span>
-            <h2>{{ item.crop_name }}{% if item.crop_variety %} <small>· {{ item.crop_variety }}</small>{% endif %}</h2>
+            <span class="schedule-label">Schedule</span>
+            <h2>{{ item.schedule_title }}</h2>
           </div>
           <dl class="schedule-details">
+            <div><dt>Crop Type</dt><dd>{{ item.crop_name }}{% if item.crop_variety %} · {{ item.crop_variety }}{% endif %}</dd></div>
+            <div><dt>Procurement date</dt><dd>{{ item.procurement_date }}</dd></div>
+            <div><dt>Required Quantity</dt><dd>{{ '%.2f'|format(item.required_quantity) }} {{ item.display_unit }}</dd></div>
             <div><dt>Centre</dt><dd>{{ item.centre_name }}</dd></div>
-            <div><dt>Time</dt><dd>{% if item.start_time %}{{ item.start_time }}{% if item.end_time %} – {{ item.end_time }}{% endif %}{% else %}Not specified{% endif %}</dd></div>
-            <div><dt>Available capacity</dt><dd>{{ '%.2f'|format(item.remaining_quantity) }} {{ item.display_unit }}</dd></div>
+            <div><dt>Available quantity</dt><dd>{{ '%.2f'|format(item.remaining_quantity) }} {{ item.display_unit }}</dd></div>
+            {% if item.description %}<div class="schedule-detail-wide"><dt>Description</dt><dd>{{ item.description }}</dd></div>{% endif %}
+            {% if item.instructions %}<div class="schedule-detail-wide"><dt>Instructions for Farmers</dt><dd>{{ item.instructions }}</dd></div>{% endif %}
           </dl>
         </div>
 
         <footer class="schedule-card-footer">
-          <span class="schedule-slot-ref">Slot {{ item.public_ref }}</span>
-          <a class="schedule-book-button" href="{{ url_for('farmer.request_schedule_booking', schedule_id=item.id) }}"><span>Book this slot</span><span aria-hidden="true">→</span></a>
+          <span class="schedule-slot-ref">{{ item.start_time or 'Daily slot' }}{% if item.end_time %} – {{ item.end_time }}{% endif %}</span>
+          <a class="schedule-book-button" href="{{ url_for('farmer.request_schedule_booking', schedule_id=item.id, submission_id=submission.id if submission else '') }}"><span>Book this slot</span><span aria-hidden="true">→</span></a>
         </footer>
       </article>
-      {% else %}
-      <div class="schedule-empty">
-        <img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt="" aria-hidden="true">
-        <h2>No available slots</h2>
-        <p>New procurement schedule slots will appear here when they are published.</p>
-      </div>
       {% endfor %}
+      <div class="schedule-empty" data-schedule-empty {% if upcoming_schedule %}hidden{% endif %}>
+        <img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt="" aria-hidden="true">
+        <h2>{% if submission %}No procurement schedules available for this date{% else %}Add crop details to view matching schedules.{% endif %}</h2>
+        <p>{% if submission %}Choose another preferred procurement date above to check published slots.{% else %}Submit crop details first so schedules can be matched to your crop and preferred date.{% endif %}</p>
+      </div>
     </div>
     <div id="past-panel" class="schedule-panel" role="tabpanel" aria-labelledby="past-tab" data-schedule-panel="past" hidden>
-      <p class="schedule-empty">No past schedule items to display.</p>
+      {% for item in past_schedule %}
+      <article class="schedule-card schedule-card-past">
+        <header class="schedule-card-header"><div class="schedule-date-block"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt="" aria-hidden="true"><div><span class="schedule-label">Procurement dates</span><strong>{{ item.date_from }}{% if item.date_to != item.date_from %} – {{ item.date_to }}{% endif %}</strong></div></div><span class="schedule-status">Past</span></header>
+        <div class="schedule-card-body"><div class="schedule-main-info"><span class="schedule-label">Schedule</span><h2>{{ item.schedule_title or (item.crop_name ~ ' Procurement') }}</h2></div><dl class="schedule-details"><div><dt>Crop Type</dt><dd>{{ item.crop_name }}{% if item.crop_variety %} · {{ item.crop_variety }}{% endif %}</dd></div><div><dt>Required Quantity</dt><dd>{{ '%.2f'|format(item.required_quantity) }} {{ item.quantity_unit }}</dd></div><div><dt>Centre</dt><dd>{{ item.centre_name }}</dd></div>{% if item.description %}<div class="schedule-detail-wide"><dt>Description</dt><dd>{{ item.description }}</dd></div>{% endif %}{% if item.instructions %}<div class="schedule-detail-wide"><dt>Instructions for Farmers</dt><dd>{{ item.instructions }}</dd></div>{% endif %}</dl></div>
+      </article>
+      {% else %}<div class="schedule-empty"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt="" aria-hidden="true"><h2>No past schedules</h2><p>Previously published procurement schedules will appear here.</p></div>{% endfor %}
     </div>
   </section>
   {% set active_page = "schedule" %}
   {% include "farmer/shared/mobile-bottom-nav.html" %}
+  <script type="application/json" id="harvestlink-realtime-config">{{ realtime_config|default({}, true)|tojson }}</script><script type="module" src="{{ url_for('static', filename='js/farmer-schedules-realtime.bundle.js', v='20261228-workflow-realtime') }}"></script>
 </main>
 {% endblock %}

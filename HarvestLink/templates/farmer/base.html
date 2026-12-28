@@ -3,17 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#627418">
+  <meta name="theme-color" content="#80972D">
+  <link rel="manifest" href="{{ url_for('static', filename='assets/pwa/manifest.webmanifest') }}">
   <title>{% block title %}Farmer{% endblock %} | HarvestLink</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/design-tokens.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/farmer-pages.css') }}">
+  {% if request.endpoint in ('farmer.my_tokens', 'farmer.view_token') %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-design-tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-tokens.css') }}">
+  {% endif %}
   <script src="{{ url_for('static', filename='js/common.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/farmer-cache.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/farmer-pages.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='assets/pwa/register-service-worker.js') }}" defer></script>
+  {% if request.endpoint == 'farmer.view_token' %}
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/farmer-token-pass.js') }}" defer></script>
+  {% endif %}
 </head>
-<body class="mobile-page-body">
+<body class="mobile-page-body{% if request.endpoint in ('farmer.login', 'farmer.register', 'farmer.forgot_password', 'farmer.reset_password') %} auth-page-body{% endif %}" data-farmer-cache-scope="{{ farmer_cache_scope }}">
   {% block screen %}{% endblock %}
 </body>
 </html>

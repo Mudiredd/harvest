@@ -13,7 +13,7 @@
     { id:"RS-1008", farmer:"Sita Devi", farmerId:"FL-029", phone:"9876543221", village:"Balapur", bookingId:"BK-2412", tokenId:"HL-TKN-2026-0008", crop:"Turmeric", variety:"Pragati", quantity:21, currentDate:"2026-12-23", requestedDate:"2026-12-24", currentSchedule:"SCH-TUR-DEC", requestedSchedule:"SCH-TUR-DEC", oldCapacity:25, oldApproved:22, oldRemaining:3, newCapacity:26, newApproved:20, newRemaining:6, reason:"Produce drying has been delayed due to rainfall.", submitted:"2026-12-13T12:30:00", status:"approved", rejectionReason:"" }
   ];
 
-  const stateKey = "harvestlink-admin-rescheduling-preview-v1";
+  const stateKey = `harvestlink-admin-rescheduling-preview-v1:${document.body.dataset.adminScope || "unknown"}`;
   let visibleRequests = [];
   let currentPage = 1;
   let pageSize = 6;

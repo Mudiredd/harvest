@@ -1,15 +1,49 @@
 {% extends "farmer/base.html" %}
 {% block title %}Digital Tokens{% endblock %}
 {% block screen %}
-<main class="mobile-screen bookings-screen token-list-screen">
+<main class="mobile-screen token-list-screen" data-farmer-token-list>
   <header class="mobile-topbar"><a class="screen-back light-back" href="{{ url_for('farmer.dashboard') }}" aria-label="Back to dashboard">←</a><h1>Digital Tokens</h1></header>
-  <section class="booking-list-section token-list-section" aria-label="Approved crop tokens">
+  <section class="token-page-content" aria-label="Approved crop tokens">
+    <div class="token-page-intro">
+      <span class="token-page-eyebrow"><span aria-hidden="true">✦</span> Your procurement passes</span>
+      <h2>Digital Tokens</h2>
+      <p>Keep your token ready when you visit the procurement centre.</p>
+      <div class="token-page-count"><span class="token-count-icon" aria-hidden="true">▦</span><span><strong data-token-count>{{ tokens|length }}</strong><small>issued token{{ '' if tokens|length == 1 else 's' }}</small></span></div>
+    </div>
+    <div class="token-list-status" data-token-refresh-status role="status" aria-live="polite" hidden>Checking for token updates…</div>
+    <div class="token-skeleton-list" data-token-skeletons hidden aria-hidden="true">
+      <div class="token-skeleton-card"></div><div class="token-skeleton-card"></div>
+    </div>
+    <div class="token-card-list" data-token-cards>
     {% for token in tokens %}
-    <a class="token-list-card" href="{{ url_for('farmer.view_token', booking_ref=token.public_ref) }}"><span class="token-list-icon" aria-hidden="true">✓</span><span class="token-list-copy"><strong>{{ token.crop_name }} · {{ token.token_number }}</strong><small>{{ token.procurement_date }} · {{ token.centre_name }} · Queue {{ token.queue_position }}</small></span><span class="token-list-arrow" aria-hidden="true">→</span></a>
+    <a class="farmer-token-card token-status-{{ token.token_status_class }}" href="{{ url_for('farmer.view_token', booking_ref=token.public_ref) }}" data-token-card data-token-status="{{ token.token_status_class }}">
+      <div class="farmer-token-card-top"><span class="farmer-token-crop-icon" aria-hidden="true">{% if 'paddy' in token.crop_name|lower or 'rice' in token.crop_name|lower %}🌾{% else %}✳{% endif %}</span><span class="farmer-token-status"><span class="farmer-token-status-dot" aria-hidden="true"></span>{{ token.token_status_label }}</span></div>
+      <div class="farmer-token-number-label">DIGITAL TOKEN</div>
+      <strong class="farmer-token-number">{{ token.token_number }}</strong>
+      <h3 class="farmer-token-crop">{{ token.crop_name }}{% if token.crop_variety %}<span> · {{ token.crop_variety }}</span>{% endif %}</h3>
+      <div class="farmer-token-facts">
+        <div class="farmer-token-fact"><span class="farmer-token-fact-icon" aria-hidden="true">◷</span><span><small>Procurement date</small><strong>{{ token.procurement_date }}</strong></span></div>
+        <div class="farmer-token-fact"><span class="farmer-token-fact-icon" aria-hidden="true">↗</span><span><small>Approved quantity</small><strong>{{ token.approved_quantity_display }} {{ token.quantity_unit }}</strong></span></div>
+        <div class="farmer-token-fact farmer-token-fact-wide"><span class="farmer-token-fact-icon" aria-hidden="true">⌖</span><span><small>Procurement centre</small><strong>{{ token.centre_name }}</strong></span></div>
+        {% if token.queue_position is not none and token.token_status_class != 'used' and token.token_status_class != 'cancelled' %}
+        <div class="farmer-token-queue"><span class="farmer-token-fact-icon" aria-hidden="true">≋</span><span><small>Queue position</small><strong>{{ token.queue_position }}{% if token.waiting_time %}<em> · {{ token.waiting_time }}</em>{% endif %}</strong></span></div>
+        {% endif %}
+      </div>
+      <span class="farmer-token-open">View token <span aria-hidden="true">→</span></span>
+    </a>
     {% else %}
-    <div class="mobile-empty-state"><h2>No digital tokens yet</h2><p>A token is created after you book a schedule slot and the procurement centre approves your request.</p><a class="auth-submit" href="{{ url_for('farmer.procurement_schedule') }}">View Schedule</a></div>
+    <div class="farmer-token-empty" data-token-empty data-server-empty>
+      <div class="farmer-token-empty-art" aria-hidden="true"><span>▦</span><i>✦</i><b>✓</b></div>
+      <span class="token-page-eyebrow">Nothing to show yet</span>
+      <h2>No digital tokens yet</h2>
+      <p>A token appears here after you book a schedule and the procurement centre approves your request.</p>
+      <a class="farmer-token-empty-action" href="{{ url_for('farmer.procurement_schedule') }}">Explore schedules <span aria-hidden="true">→</span></a>
+    </div>
     {% endfor %}
+    </div>
+    <div class="farmer-token-error" data-token-error role="alert" hidden><span aria-hidden="true">!</span><p>We couldn’t refresh your tokens. Your last loaded details are still available.</p><button type="button" data-token-retry>Try again</button></div>
   </section>
+  <script src="{{ url_for('static', filename='js/farmer-tokens.js') }}" defer></script>
   {% set active_page = "tokens" %}
   {% include "farmer/shared/mobile-bottom-nav.html" %}
 </main>

@@ -12,28 +12,31 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-components.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='procurement_center/css/admin-global-loading.css') }}">
+  <script src="{{ url_for('static', filename='procurement_center/js/admin-cache.js') }}" defer></script>
+  <meta name="csrf-token" content="{{ csrf_token }}">
   <script src="{{ url_for('static', filename='procurement_center/js/admin-dashboard.js') }}" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="{{ url_for('static', filename='procurement_center/js/admin-tokens.js') }}" defer></script>
 </head>
-<body class="admin-dashboard-body">
+<body class="admin-dashboard-body" data-admin-scope="{{ admin_cache_scope }}">
   <div class="admin-shell">
     <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin navigation">
       <div class="admin-sidebar-head">
-        <a class="admin-brand" href="{{ url_for('procurement_center_dashboard') }}" aria-label="HarvestLink Dashboard"><img src="{{ url_for('asset_library', asset_path='svg/branding/harvestlink_wordmark.svg') }}" alt="HarvestLink"></a>
+        <a class="admin-brand" href="{{ url_for('admin.dashboard') }}" aria-label="HarvestLink Dashboard"><img src="{{ url_for('asset_library', asset_path='svg/branding/harvestlink_wordmark.svg') }}" alt="HarvestLink"></a>
         <button class="admin-icon-button admin-sidebar-close" type="button" data-close-drawer aria-label="Close navigation">×</button>
       </div>
       <nav class="admin-sidebar-nav">
-        <a class="admin-nav-item" href="{{ url_for('procurement_center_dashboard') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/home.svg') }}" alt=""><span>Dashboard</span></a>
+        <a class="admin-nav-item" href="{{ url_for('admin.dashboard') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/home.svg') }}" alt=""><span>Dashboard</span></a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_manage_farmers') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt=""><span>Manage Farmers</span></a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_schedules') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar.svg') }}" alt=""><span>Create Procurement Schedules</span></a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_bookings') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/check.svg') }}" alt=""><span>Manage Booking Requests</span></a>
         <a class="admin-nav-item active" href="{{ url_for('procurement_center_tokens') }}" aria-current="page"><img src="{{ url_for('asset_library', asset_path='svg/icons/qr.svg') }}" alt=""><span>Generate Digital Tokens</span></a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_queue') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/hourglass.svg') }}" alt=""><span>Manage Queue</span></a>
-        <span class="admin-nav-item planned" aria-disabled="true"><img src="{{ url_for('asset_library', asset_path='svg/icons/crop.svg') }}" alt=""><span>Update Procurement</span></span>
+        <a class="admin-nav-item" href="{{ url_for('admin.procurement_update_page') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/crop.svg') }}" alt=""><span>Update Procurement</span></a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_rescheduling') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/calendar_clock.svg') }}" alt=""><span>Manage Rescheduling</span></a>
         <a class="admin-nav-item" href="{{ url_for('procurement_center_reports') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/info.svg') }}" alt=""><span>Generate Reports</span></a>
-        <a class="admin-nav-item" href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt=""><span>Profile &amp; Settings</span></a>
+        <a class="admin-nav-item" href="{{ url_for('admin.profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt=""><span>Profile &amp; Settings</span></a>
       </nav>
     </aside>
     <button class="admin-drawer-backdrop" type="button" data-close-drawer aria-label="Close navigation"></button>
@@ -42,16 +45,16 @@
       <header class="admin-topbar">
         <div class="admin-topbar-left">
           <button class="admin-icon-button admin-menu-button" type="button" data-open-drawer aria-controls="admin-sidebar" aria-expanded="false" aria-label="Open navigation"><span></span><span></span><span></span></button>
-          <div><p class="admin-page-title">Generate Digital Tokens</p><p class="admin-centre-name">Greenfield Procurement Centre</p></div>
+          <div><p class="admin-page-title">Generate Digital Tokens</p><p class="admin-centre-name">{{ admin.centre_name }}</p></div>
         </div>
         <div class="admin-topbar-actions">
           <div class="admin-popover-wrap"><button class="admin-icon-button notification-button" type="button" data-notification-toggle aria-expanded="false" aria-label="Notifications"><img src="{{ url_for('asset_library', asset_path='svg/icons/bell.svg') }}" alt=""><span class="notification-dot" aria-hidden="true"></span></button><div class="admin-popover notification-popover" data-notification-menu hidden><strong>Farmer notification preview</strong><p>Approval automatically records an in-app notification. No SMS, email, WhatsApp or push delivery occurs in this UI preview.</p></div></div>
-          <div class="admin-popover-wrap"><button class="admin-profile-button" type="button" data-profile-toggle aria-expanded="false"><span class="admin-avatar" aria-hidden="true">RA</span><span class="admin-profile-name">Ramesh Admin</span><span class="profile-chevron" aria-hidden="true">⌄</span></button><div class="admin-popover profile-popover" data-profile-menu hidden><a href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt="">My Profile</a><a href="{{ url_for('procurement_center_profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt="">Settings</a><a href="{{ url_for('procurement_center_login') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/logout.svg') }}" alt="">Logout</a></div></div>
+          <div class="admin-popover-wrap"><button class="admin-profile-button" type="button" data-profile-toggle aria-expanded="false"><span class="admin-avatar" aria-hidden="true">{{ admin.name[:2]|upper }}</span><span class="admin-profile-name">{{ admin.name }}</span><span class="profile-chevron" aria-hidden="true">⌄</span></button><div class="admin-popover profile-popover" data-profile-menu hidden><a href="{{ url_for('admin.profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/profile.svg') }}" alt="">My Profile</a><a href="{{ url_for('admin.profile') }}"><img src="{{ url_for('asset_library', asset_path='svg/icons/settings.svg') }}" alt="">Settings</a><form method="post" action="{{ url_for('admin.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit"><img src="{{ url_for('asset_library', asset_path='svg/icons/logout.svg') }}" alt="">Logout</button></form></div></div>
         </div>
       </header>
 
       <main class="admin-main-content token-main">
-        <nav class="token-breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('procurement_center_dashboard') }}">Dashboard</a><span aria-hidden="true">/</span><span aria-current="page">Generate Digital Tokens</span></nav>
+        <nav class="token-breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('admin.dashboard') }}">Dashboard</a><span aria-hidden="true">/</span><span aria-current="page">Generate Digital Tokens</span></nav>
         <section class="admin-intro token-intro"><div><p class="admin-eyebrow">Approved booking access</p><h1>Generate Digital Tokens</h1><p>Automatically generate, assign and manage procurement tokens for approved farmer bookings.</p></div></section>
 
         <section class="token-summary-grid" aria-label="Digital token summary">
@@ -65,18 +68,18 @@
           <div class="token-search-field"><label for="token-search">Search tokens</label><div class="token-search"><img src="{{ url_for('asset_library', asset_path='svg/icons/qr.svg') }}" alt=""><input id="token-search" type="search" placeholder="Token ID, farmer, Farmer ID or Booking ID"></div></div>
           <div class="token-filter-field"><label for="token-crop-filter">Crop</label><select id="token-crop-filter"><option value="all">All Crops</option><option>Paddy</option><option>Wheat</option><option>Maize</option><option>Cotton</option><option>Chilli</option><option>Turmeric</option></select></div>
           <div class="token-filter-field"><label for="token-date-filter">Procurement Date</label><input id="token-date-filter" type="date"></div>
-          <div class="token-filter-field"><label for="token-status-filter">Token Status</label><select id="token-status-filter"><option value="all">All Statuses</option><option value="upcoming">Upcoming</option><option value="used">Used</option><option value="cancelled">Cancelled</option></select></div>
+          <div class="token-filter-field"><label for="token-status-filter">Token Status</label><select id="token-status-filter"><option value="all">All Statuses</option><option value="upcoming">Upcoming</option><option value="verified">Verified</option><option value="used">Used</option><option value="cancelled">Cancelled</option></select></div>
           <button class="token-reset-button" type="button" data-reset-token-filters>Reset Filters</button>
         </section>
 
         <section class="admin-panel token-table-panel" aria-labelledby="token-list-title">
-          <header class="admin-panel-header"><div><p class="admin-panel-eyebrow">Approval-linked token registry</p><h2 id="token-list-title">Digital Tokens</h2></div><span class="token-preview-badge">Frontend preview data</span></header>
+          <header class="admin-panel-header"><div><p class="admin-panel-eyebrow">Approval-linked token registry</p><h2 id="token-list-title">Digital Tokens</h2></div><span class="token-preview-badge">Supabase records</span></header>
           <div class="token-table-wrap"><table class="admin-table token-table"><thead><tr><th>Token ID</th><th>Farmer</th><th>Farmer ID</th><th>Booking ID</th><th>Crop</th><th>Approved Qty</th><th>Procurement Date</th><th>Token Status</th><th>Notification</th><th>Actions</th></tr></thead><tbody data-token-table></tbody></table></div>
           <div class="token-mobile-list" data-token-mobile-list></div>
           <div class="token-empty" data-token-empty hidden><img src="{{ url_for('asset_library', asset_path='svg/icons/qr.svg') }}" alt=""><h3>No digital tokens found</h3><p>Tokens will appear automatically after a booking is approved.</p><a href="{{ url_for('procurement_center_bookings') }}">Review booking requests</a></div>
           <footer class="token-pagination"><p data-token-pagination-summary></p><div class="token-pagination-controls"><label for="token-page-size">Rows</label><select id="token-page-size"><option value="10">10</option><option value="20">20</option><option value="50">50</option></select><button type="button" data-token-prev>Previous</button><div data-token-page-numbers></div><button type="button" data-token-next>Next</button></div></footer>
         </section>
-        <p class="token-preview-note">Token assignment and farmer notification records are stored in this browser’s preview state. No external notification is sent. Token QR codes contain only the Token ID and Booking ID reference.</p>
+        <p class="token-preview-note">Token and in-app notification status are loaded from Supabase. No external notification is sent. Token QR codes contain only the Token ID and Booking ID reference.</p>
       </main>
     </div>
   </div>

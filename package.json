@@ -1,0 +1,16 @@
+{
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.1",
+    "firebase": "^13.5.1",
+    "jsqr": "1.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "scripts": {
+    "build:queue-realtime": "esbuild HarvestLink/static/js/farmer-queue-realtime.js HarvestLink/static/js/farmer-bookings-realtime.js HarvestLink/static/procurement_center/js/admin-queue-realtime.js HarvestLink/static/js/farmer-schedules-realtime.js HarvestLink/static/procurement_center/js/admin-bookings-realtime.js --bundle --format=esm --splitting --outdir=HarvestLink/static --outbase=HarvestLink/static --entry-names=[dir]/[name].bundle",
+    "test:queue-realtime": "node --test testing/queue-realtime-ui.test.mjs",
+    "test:admin-cache": "node --test testing/admin-cache.test.mjs"
+  }
+}

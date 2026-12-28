@@ -2,13 +2,21 @@
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => [...document.querySelectorAll(selector)];
   const form = $("[data-personal-form]");
-  const fields = [$("#profile-full-name"), $("#profile-email"), $("#profile-mobile"), $("#profile-designation")];
+  const profileApi = "/procurement-center/api/profile";
+  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "";
+  const profileStorage = window.sessionStorage;
+  const storageScope = document.body.dataset.adminScope || "unknown";
+  const preferencesKey = `harvestlink-admin-profile-preferences-v1:${storageScope}`;
+  const fields = [$("#profile-full-name"), $("#profile-email")];
   const original = {
     fullName: $("#profile-full-name").value,
     email: $("#profile-email").value,
     mobile: $("#profile-mobile").value,
     designation: $("#profile-designation").value
   };
+
+  $("#profile-mobile").disabled = true;
+  $("#profile-designation").disabled = true;
 
   function toast(message, error = false) {
     const element = $("[data-profile-toast]");
@@ -21,6 +29,8 @@
 
   function setEditing(editing) {
     fields.forEach((field) => { field.disabled = !editing; });
+    $("#profile-mobile").disabled = true;
+    $("#profile-designation").disabled = true;
     $("[data-profile-actions]").hidden = !editing;
     $("[data-personal-form] .profile-section-header")?.removeAttribute("hidden");
   }
@@ -40,17 +50,12 @@
     let valid = true;
     const name = $("#profile-full-name").value.trim();
     const email = $("#profile-email").value.trim();
-    const mobile = $("#profile-mobile").value.trim();
     if (!name) {
       $("[data-error-name]").textContent = "Full name cannot be empty.";
       valid = false;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       $("[data-error-email]").textContent = "Enter a valid email address.";
-      valid = false;
-    }
-    if (!/^\d{10}$/.test(mobile)) {
-      $("[data-error-mobile]").textContent = "Mobile number must contain exactly 10 digits.";
       valid = false;
     }
     return valid;
@@ -71,7 +76,7 @@
     toast("Profile changes cancelled.");
   });
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!validate()) {
       toast("Please correct the highlighted fields.", true);
@@ -79,47 +84,54 @@
     }
     const name = $("#profile-full-name").value.trim();
     const email = $("#profile-email").value.trim();
-    const mobile = $("#profile-mobile").value.trim();
-    const designation = $("#profile-designation").value.trim();
-
-    $("[data-profile-name]").textContent = name;
-    $("[data-profile-email]").textContent = email;
-    $("[data-profile-phone]").textContent = mobile;
-    $("[data-profile-designation]").textContent = designation || "Procurement Centre Administrator";
-    $("[data-profile-avatar]").textContent = initials(name);
-
-    original.fullName = name;
-    original.email = email;
-    original.mobile = mobile;
-    original.designation = designation;
-
+    const saveButton = form.querySelector('button[type="submit"]');
+    saveButton.disabled = true;
     try {
-      localStorage.setItem("harvestlink-admin-profile-preview-v1", JSON.stringify({ name, email, mobile, designation }));
-    } catch (_error) {}
-
-    setEditing(false);
-    toast("Profile changes saved in this browser preview.");
+      const response = await window.HarvestAdminCache.requestJSON(profileApi, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+        body: JSON.stringify({ name, email }),
+      });
+      applyProfile(response);
+      window.HarvestAdminCache.invalidate("admin.profile");
+      setEditing(false);
+      toast("Account details saved.");
+    } catch (error) {
+      toast(error.message || "Profile could not be saved.", true);
+    } finally {
+      saveButton.disabled = false;
+    }
   });
 
-  try {
-    const saved = JSON.parse(localStorage.getItem("harvestlink-admin-profile-preview-v1") || "null");
-    if (saved) {
-      $("#profile-full-name").value = saved.name || original.fullName;
-      $("#profile-email").value = saved.email || original.email;
-      $("#profile-mobile").value = saved.mobile || original.mobile;
-      $("#profile-designation").value = saved.designation || original.designation;
-      $("[data-profile-name]").textContent = $("#profile-full-name").value;
-      $("[data-profile-email]").textContent = $("#profile-email").value;
-      $("[data-profile-phone]").textContent = $("#profile-mobile").value;
-      $("[data-profile-designation]").textContent = $("#profile-designation").value;
-      $("[data-profile-avatar]").textContent = initials($("#profile-full-name").value);
-      original.fullName = $("#profile-full-name").value;
-      original.email = $("#profile-email").value;
-      original.mobile = $("#profile-mobile").value;
-      original.designation = $("#profile-designation").value;
-    }
-  } catch (_error) {}
+  function applyProfile(profile) {
+    $("#profile-full-name").value = profile.name || "";
+    $("#profile-email").value = profile.email || "";
+    $("#profile-mobile").value = profile.mobile || "";
+    $("#profile-designation").value = profile.designation || "—";
+    $("[data-photo-preview]").textContent = initials(profile.name);
+    $("[data-profile-name]").textContent = profile.name || "";
+    $("[data-profile-email]").textContent = profile.email || "";
+    $("[data-profile-phone]").textContent = profile.mobile || "—";
+    $("[data-profile-designation]").textContent = profile.designation || "—";
+    $("[data-profile-centre]").textContent = profile.centre_name || "—";
+    $("[data-profile-centre-code]").textContent = profile.centre_code || "—";
+    $("[data-profile-avatar]").textContent = initials(profile.name);
+    document.querySelectorAll(".admin-centre-name").forEach((element) => { element.textContent = profile.centre_name || ""; });
+    document.querySelectorAll(".admin-profile-name").forEach((element) => { element.textContent = profile.name || ""; });
+    document.querySelectorAll(".admin-avatar").forEach((element) => { element.textContent = initials(profile.name); });
+    Object.assign(original, { fullName: profile.name || "", email: profile.email || "", mobile: profile.mobile || "", designation: profile.designation || "—" });
+  }
 
+  async function loadProfile({ refresh = false } = {}) {
+    return window.HarvestAdminCache.load("admin.profile", () => window.HarvestAdminCache.requestJSON(profileApi), {
+      ttl: 30_000,
+      refresh,
+      onRefresh: applyProfile,
+    }).then(applyProfile);
+  }
+
+  loadProfile().catch((error) => window.HarvestAdminCache.reportError(error, () => loadProfile({ refresh: true })));
+  window.addEventListener("focus", () => loadProfile({ refresh: true }).catch((error) => window.HarvestAdminCache.reportError(error, () => loadProfile({ refresh: true }))));
   $("#profile-photo").addEventListener("change", (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -129,7 +141,7 @@
       return;
     }
     const previewUrl = URL.createObjectURL(file);
-    const avatar = $("[data-profile-avatar]");
+    const avatar = $("[data-photo-preview]");
     avatar.style.backgroundImage = `url("${previewUrl}")`;
     avatar.style.backgroundSize = "cover";
     avatar.style.backgroundPosition = "center";
@@ -143,7 +155,7 @@
       const text = label?.querySelector("b");
       if (text) text.textContent = input.checked ? "On" : "Off";
       try {
-        localStorage.setItem("harvestlink-admin-profile-preferences-v1", JSON.stringify({
+        profileStorage.setItem(preferencesKey, JSON.stringify({
           email: $("[data-email-notification]").checked,
           sms: $("[data-sms-notification]").checked,
           language: $("#preferred-language").value
@@ -155,7 +167,7 @@
 
   $("#preferred-language").addEventListener("change", () => {
     try {
-      localStorage.setItem("harvestlink-admin-profile-preferences-v1", JSON.stringify({
+      profileStorage.setItem(preferencesKey, JSON.stringify({
         email: $("[data-email-notification]").checked,
         sms: $("[data-sms-notification]").checked,
         language: $("#preferred-language").value
@@ -165,7 +177,7 @@
   });
 
   try {
-    const preferences = JSON.parse(localStorage.getItem("harvestlink-admin-profile-preferences-v1") || "null");
+    const preferences = JSON.parse(profileStorage.getItem(preferencesKey) || "null");
     if (preferences) {
       $("[data-email-notification]").checked = preferences.email !== false;
       $("[data-sms-notification]").checked = preferences.sms === true;

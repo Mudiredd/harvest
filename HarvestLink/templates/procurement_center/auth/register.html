@@ -28,8 +28,8 @@
     <section class="admin-auth-panel" aria-labelledby="admin-register-title">
       <div class="admin-auth-card">
         <nav class="admin-auth-tabs" aria-label="Account access">
-          <a class="admin-auth-tab" href="{{ url_for('procurement_center_login') }}">Login</a>
-          <a class="admin-auth-tab active" href="{{ url_for('procurement_center_register') }}" aria-current="page">Register</a>
+          <a class="admin-auth-tab" href="{{ url_for('admin.login') }}">Login</a>
+          <a class="admin-auth-tab active" href="{{ url_for('admin.register_disabled') }}" aria-current="page">Register</a>
         </nav>
 
         <header class="admin-auth-card-header">
@@ -95,7 +95,7 @@
           <button class="admin-auth-submit" type="submit">Register Administrator</button>
         </form>
 
-        <p class="admin-auth-footer">Already registered? <a class="admin-auth-link" href="{{ url_for('procurement_center_login') }}">Login</a></p>
+        <p class="admin-auth-footer">Already registered? <a class="admin-auth-link" href="{{ url_for('admin.login') }}">Login</a></p>
       </div>
     </section>
   </main>

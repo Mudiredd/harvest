@@ -26,6 +26,7 @@
 .token-farmer-name { display: block; font-weight: 750; }
 .token-status, .token-notification-status { display: inline-flex; min-height: 23px; align-items: center; padding: 4px 8px; border-radius: 999px; font-size: .67rem; font-weight: 800; white-space: nowrap; }
 .token-status.upcoming { color: #8A5E19; background: #FFF1D1; }
+.token-status.verified { color: var(--pc-dark-olive); background: var(--pc-pastel-green); }
 .token-status.used { color: var(--pc-dark-olive); background: var(--pc-pastel-green); }
 .token-status.cancelled { color: var(--pc-deep-red); background: #FFE7E6; }
 .token-notification-status.created { color: var(--pc-dark-olive); background: #EEF3D9; }

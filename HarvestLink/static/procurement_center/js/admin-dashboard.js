@@ -45,15 +45,31 @@ profileToggle?.addEventListener("click", (event) => {
 
 const profileMenu = document.querySelector("[data-profile-menu]");
 profileMenu?.addEventListener("click", (event) => {
-  const item = event.target.closest("span, a");
+  const item = event.target.closest("a, button");
   if (!item) return;
-  event.preventDefault();
-  event.stopPropagation();
   const label = item.textContent.trim().toLowerCase();
   if (label.includes("profile") || label.includes("settings")) {
+    if (item instanceof HTMLAnchorElement) return;
+    event.preventDefault();
     window.location.href = "/procurement-center/profile";
   } else if (label.includes("logout")) {
-    window.location.href = "/procurement-center/login";
+    event.preventDefault();
+    event.stopPropagation();
+    const logoutForm = item.closest("form") || document.querySelector("[data-admin-logout-form]");
+    if (logoutForm) return logoutForm.requestSubmit();
+    const token = document.querySelector('meta[name="csrf-token"]')?.content
+      || document.querySelector('input[name="csrf_token"]')?.value;
+    if (!token) return;
+    const form = document.createElement("form");
+    form.method = "post";
+    form.action = "/procurement-center/logout";
+    const csrfInput = document.createElement("input");
+    csrfInput.type = "hidden";
+    csrfInput.name = "csrf_token";
+    csrfInput.value = token;
+    form.append(csrfInput);
+    document.body.append(form);
+    form.requestSubmit();
   }
   closeAllPopovers();
 });
@@ -80,7 +96,8 @@ window.addEventListener("resize", () => {
 });
 
 try {
-  const savedProfile = JSON.parse(localStorage.getItem("harvestlink-admin-profile-preview-v1") || "null");
+  const profileKey = `harvestlink-admin-profile-preview-v1:${body.dataset.adminScope || "unknown"}`;
+  const savedProfile = JSON.parse(sessionStorage.getItem(profileKey) || "null");
   if (savedProfile?.name) {
     document.querySelectorAll(".admin-profile-name").forEach((element) => {
       element.textContent = savedProfile.name;
