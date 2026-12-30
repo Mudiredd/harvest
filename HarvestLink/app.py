@@ -91,6 +91,11 @@ def create_app(config_class: type[Config] = Config) -> Flask:
         """Serve only files inside the bundled HarvestLink reference asset library."""
         return send_from_directory(asset_library_dir, asset_path)
 
+    @app.get("/google4f46a9ef06dd5454.html")
+    def google_search_console_verification():
+        """Serve the Google Search Console verification file from the project root."""
+        return send_from_directory(Path(__file__).parent, "google4f46a9ef06dd5454.html")
+
     @app.get("/")
     def home():
         """Render the mobile-first HarvestLink welcome screen."""
