@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Disallow: /farmer/
+Disallow: /procurement-center/
+Disallow: /login
+Disallow: /register
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /bookings
+Disallow: /tokens
+Disallow: /queue
+Disallow: /schedule
+Disallow: /api/
+
+Sitemap: https://harvestlink-an3a.onrender.com/sitemap.xml

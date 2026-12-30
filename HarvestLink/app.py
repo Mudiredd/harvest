@@ -96,6 +96,16 @@ def create_app(config_class: type[Config] = Config) -> Flask:
         """Serve the Google Search Console verification file from the project root."""
         return send_from_directory(Path(__file__).parent, "google4f46a9ef06dd5454.html")
 
+    @app.get("/robots.txt")
+    def robots_txt():
+        """Serve crawler rules from the project root."""
+        return send_from_directory(Path(__file__).parent, "robots.txt", mimetype="text/plain")
+
+    @app.get("/sitemap.xml")
+    def sitemap_xml():
+        """Serve the public-page sitemap from the project root."""
+        return send_from_directory(Path(__file__).parent, "sitemap.xml", mimetype="application/xml")
+
     @app.get("/")
     def home():
         """Render the mobile-first HarvestLink welcome screen."""
@@ -129,6 +139,8 @@ def create_app(config_class: type[Config] = Config) -> Flask:
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        if request.path.startswith(("/farmer/", "/procurement-center/")):
+            response.headers["X-Robots-Tag"] = "noindex, nofollow"
         if request.path.startswith("/farmer/"):
             response.headers["Cache-Control"] = "no-store"
         elif request.path.startswith("/procurement-center/"):
